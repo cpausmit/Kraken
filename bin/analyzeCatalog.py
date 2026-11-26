@@ -85,6 +85,7 @@ def reviewStub(record,options,stub):
     etime = 0
     n_lfn = -1
     n_output = -1
+    skipped = False                                # file too young, checkFile left it for later
 
     for line in data_out.split('\n'):
         if options.debug > 1:
@@ -102,6 +103,8 @@ def reviewStub(record,options,stub):
             f = line.split(' ')
             n_lfn = int(f[2])
             n_output = int(f[5])
+        elif ' SKIP -- file too young' in line:
+            skipped = True
         elif 'zombie' in line:
             status = -2
         elif '[3011] No servers are available to read the file' in line:
@@ -133,6 +136,12 @@ def reviewStub(record,options,stub):
             size = int(line.split(' ')[2])
             if options.debug > 1:
                 print(f" Size: {size}")
+
+    # files that were left for a later check are not recorded (the later check will be)
+    if skipped:
+        print(" file skipped (too young), remove stub and move to next")
+        removeFiles(options.base,stub,int(options.debug))
+        return
 
     # filter out unidentified files
     if config == "":

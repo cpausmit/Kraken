@@ -54,7 +54,7 @@ do
   done
   
   # add to the list
-  fibsLock.py --config checkFile --cmd="cat /home/tier3/cmsprod/cms/work/fibs/checkFile.list checkFile.list | sort -u > /tmp/new.list; mv /tmp/new.list /home/tier3/cmsprod/cms/work/fibs/checkFile.list" 
+  fibsQueue checkFile add checkFile.list
   #echo " Sleeping (10sec) to let it process... might not be long enough"
   kickCatalog -q
   #sleep 10

@@ -106,11 +106,8 @@ function renew_checklist {
 #  $KRAKEN_BASE/bin/analyzeCatalog.py                                              >> $lF
 #  mv checkfile_activity*png $KRAKEN_AGENTS_LOG/${daemon}/
   
-  # make sure the file exists
-  touch $FIBS_WORK/checkFile.list
-
-  # find out how many files are still in the list
-  nFilesLeft=`wc -l $FIBS_WORK/checkFile.list | cut -d' ' -f 1`
+  # find out how many files are still waiting (files being checked right now are not counted)
+  nFilesLeft=`fibsQueue checkFile count`
   echo " Number of files left to catalog: $nFilesLeft"                            >> $lF
 
   # produce a new checkFile.list file if there are no more requests left
@@ -135,11 +132,11 @@ function renew_checklist {
            | grep root | grep -v 'ls: ' | cut -d ' ' -f 2 >>  tmp.list
     done
  
-    # list is complete: move it safely where it belongs
-    fibsLock.py --configFile=checkFile \
-                --cmd="wc tmp.list; mv tmp.list $FIBS_WORK/checkFile.list"        >> $lF
+    # list is complete: make it the new waiting list (files being checked right now are left out)
+    fibsQueue checkFile replace tmp.list                                          >> $lF 2>&1
+    rm -f tmp.list
 
-    nFilesLeft=`wc -l $FIBS_WORK/checkFile.list | cut -d' ' -f 1`
+    nFilesLeft=`fibsQueue checkFile count`
     echo " Remade the list for cataloging: $nFilesLeft files"                     >> $lF
 
   fi

@@ -132,9 +132,40 @@ class Task:
             print(" ERROR - creation of work directory failed. Cannot submit request!")
             return False
 
-        # remember the remote data directories are created when copying started
+        # create the Tier-2 output directory as the Tier-2 user (paus) so that paus owns it and can
+        # move/delete everything the jobs write there, the jobs write via xrootd as a different
+        # local account (KRAKEN_SE_WRITER) which gets write access through an ACL entry
+        self.createRemoteOutputDirectory()
 
         return True
+
+    #-----------------------------------------------------------------------------------------------
+    # create the Tier-2 output directory (owned by paus, writable for the jobs through an ACL)
+    #-----------------------------------------------------------------------------------------------
+    def createRemoteOutputDirectory(self):
+
+        writer = os.getenv('KRAKEN_SE_WRITER','')
+        remoteDir = "%s/%s/%s/%s/%s"%(os.getenv('KRAKEN_SE_BASE'),self.request.config, \
+                                      self.request.version,self.sample.dataset,self.tag)
+        if writer == '':
+            print(" WARNING - KRAKEN_SE_WRITER not set, jobs create the Tier-2 directory themselves.")
+            return
+
+        print(" INFO - make Tier-2 output directory: %s (writable for %s)"%(remoteDir,writer))
+        cmd = f"t2tools.py --action=mkdir --options=-p --source={remoteDir} > /dev/null"
+        if os.system(cmd) != 0:
+            print(" WARNING - Tier-2 directory creation failed, jobs create it themselves.")
+            return
+
+        cmd = f"t2tools.py --action=setfacl --options='-m u:{writer}:rwx' --source={remoteDir}" \
+            + " > /dev/null"
+        if os.system(cmd) != 0:
+            # an existing directory jobs cannot write to would make all jobs fail, remove the
+            # (still empty) directory so the jobs create it themselves as before
+            print(" WARNING - Tier-2 ACL setting failed, remove directory, jobs create it themselves.")
+            os.system(f"t2tools.py --action=rmdir --source={remoteDir} > /dev/null")
+
+        return
 
     #-----------------------------------------------------------------------------------------------
     # find the present SW version

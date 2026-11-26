@@ -6,20 +6,21 @@ then
     exit 0
 elif [ ".$1" == ".-q" ]
 then
-    wc -l checkFile.list /home/tier3/cmsprod/cms/work/fibs/checkFile.list
+    wc -l checkFile.list
+    fibsQueue checkFile status
     exit 0
 fi
 
 list /cms/store/user/paus/nano*/???/*/tmp_*| cut -d ' ' -f 2 > checkFile.list
 nNew=`wc -l checkFile.list`
-nGoing=`wc -l /home/tier3/cmsprod/cms/work/fibs/checkFile.list`
+nGoing=`fibsQueue checkFile count`
 
 echo ""
 echo " -=-=-=-=- New: $nNew  Going: $nGoing -=-=-=-=-"
 echo ""
-fibsLock.py --configFile checkFile --cmd \
-  "cp checkFile.list ~/cms/work/fibs/checkFile.list"
+fibsQueue checkFile replace checkFile.list
 
-wc checkFile.list /home/tier3/cmsprod/cms/work/fibs/checkFile.list
+wc -l checkFile.list
+fibsQueue checkFile status
 
 exit 0

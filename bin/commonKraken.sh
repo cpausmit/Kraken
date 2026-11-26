@@ -711,32 +711,61 @@ function saveOutputFile {
   REMOTE_SERVER_XRD="xrootd.cmsaf.mit.edu"
   REMOTE_BASE_XRD="/store"
 
+  # upload under a temporary '_copy' name and rename to the final '_tmp' name only once the copy is
+  # complete, so the cataloging (checkFile) never sees a partially transferred file
+  if [ "${file%_tmp.root}" != "${file}" ]
+  then
+    copy="${file%_tmp.root}_copy.root"
+  else
+    copy="${file}_copy"
+  fi
+  XRD_DIR="${REMOTE_BASE_XRD}${REMOTE_USER_DIR}/${TASK}/${TMP_PREFIX}"
+  GSI_DIR="${REMOTE_BASE}${REMOTE_USER_DIR}/${TASK}/${TMP_PREFIX}"
+
   # copy with XRDCP first
   echo " Xrootd:\
-  xrdcp file:///$pwd/${file} \
-        root://$REMOTE_SERVER_XRD/${REMOTE_BASE_XRD}${REMOTE_USER_DIR}/${TASK}/${TMP_PREFIX}/${file}"
-  xrdcp file:///$pwd/${file} \
-        root://$REMOTE_SERVER_XRD/${REMOTE_BASE_XRD}${REMOTE_USER_DIR}/${TASK}/${TMP_PREFIX}/${file}
+  xrdcp -f file:///$pwd/${file} root://$REMOTE_SERVER_XRD/${XRD_DIR}/${copy}"
+  xrdcp -f file:///$pwd/${file} root://$REMOTE_SERVER_XRD/${XRD_DIR}/${copy}
   rcXrdcp=$?
   echo " Xrdcp: $file"
   echo " RC:    $rcXrdcp"
+  if [ ".$rcXrdcp" == ".0" ]
+  then
+    echo " Rename:\
+  xrdfs $REMOTE_SERVER_XRD mv ${XRD_DIR}/${copy} ${XRD_DIR}/${file}"
+    xrdfs $REMOTE_SERVER_XRD mv ${XRD_DIR}/${copy} ${XRD_DIR}/${file}
+    rcRename=$?
+    echo " Rename RC: $rcRename"
+    if [ ".$rcRename" != ".0" ]
+    then
+      # the copy is complete: keep it, checkFile renames '_copy' files once they are old enough
+      echo " WARNING - rename failed, complete copy left as: ${XRD_DIR}/${copy}"
+    fi
+  fi
   if [ ".$rcXrdcp" != ".0" ]
   then
-    which gfal-copy                                                                                                                                                                      
+    which gfal-copy
     echo " \
-    gfal-copy -p file:///$pwd/${file} \
-      gsiftp://$REMOTE_SERVER:2811/${REMOTE_BASE}${REMOTE_USER_DIR}/${TASK}/${TMP_PREFIX}/${file}"                                                                                  
-    gfal-copy -p file:///$pwd/${file} \
-      gsiftp://$REMOTE_SERVER:2811/${REMOTE_BASE}${REMOTE_USER_DIR}/${TASK}/${TMP_PREFIX}/${file}
+    gfal-copy -f -p file:///$pwd/${file} gsiftp://$REMOTE_SERVER:2811/${GSI_DIR}/${copy}"
+    gfal-copy -f -p file:///$pwd/${file} gsiftp://$REMOTE_SERVER:2811/${GSI_DIR}/${copy}
     rcGfalcp=$?
     echo " Copying: $file"
     echo " Copy RC: $rcGfalcp"
+    if [ ".$rcGfalcp" == ".0" ]
+    then
+      echo " \
+    gfal-rename gsiftp://$REMOTE_SERVER:2811/${GSI_DIR}/${copy} gsiftp://$REMOTE_SERVER:2811/${GSI_DIR}/${file}"
+      gfal-rename gsiftp://$REMOTE_SERVER:2811/${GSI_DIR}/${copy} \
+                  gsiftp://$REMOTE_SERVER:2811/${GSI_DIR}/${file}
+      rcGfalcp=$?
+      echo " Rename RC: $rcGfalcp"
+    fi
     if [ ".$rcGfalcp" != ".0" ]
     then
       echo " ERROR - second copy failed."
     else
       echo " DONE second try with success."
-    fi      
+    fi
   else
     echo " DONE first try with success."
   fi

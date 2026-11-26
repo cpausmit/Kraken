@@ -27,6 +27,8 @@ export KRAKEN_CMSSW=$myRoot/cms/cmssw
 export KRAKEN_REMOTE_USER=paus           # user for submit (can be different from Tier-3)
 
 export KRAKEN_SE_BASE=/cms/store/user/paus
+export KRAKEN_SE_WRITER=cmsu0270         # local account the job's grid proxy maps to on the Tier-2
+                                         # (gets write access to the paus owned output directories)
 export KRAKEN_CATALOG_INPUT=/home/tier3/cmsprod/catalog/t2mit
 export KRAKEN_CATALOG_OUTPUT=/home/tier3/cmsprod/catalog/t2mit
 export KRAKEN_TMP_PREFIX='tmp_0_'

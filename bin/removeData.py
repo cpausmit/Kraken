@@ -259,8 +259,8 @@ def removeDataset(process,setup,tier,datasetId,requestId,config,version,py,exe):
     logs = f"{BASE_LOGS}/reviewd/{config}/{version}/{dataset}"
     webp = f"{BASE_WEBP}/reviewd/{config}/{version}/{dataset}"
 
-    # delete from T2
-    cmd = 'ssh paus@t2srv0017.cmsaf.mit.edu hdfs dfs -rm -r %s'%(fullFile)
+    # delete from T2 (Ceph storage, logical name space handled by T2Tools)
+    cmd = 't2tools.py --action=rmr --source=%s'%(fullFile)
     print(' t2t: %s'%(cmd))
     if exe:
         os.system(cmd)

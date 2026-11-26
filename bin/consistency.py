@@ -246,6 +246,6 @@ with open("%s.kraken-orphan"%EXEC_FILE,"w") as fH:
             fH.write("/cms/store/user/paus/%s/%s\n"%(book,file))
     print(" orphan total: %d"%(nOrphan))
     if nOrphan > 0:
-        cmd=f"cat {EXEC_FILE}.kraken-orphan /home/tier3/cmsprod/cms/work/fibs/checkFile.list | sort -u > tmp.list; mv tmp.list /home/tier3/cmsprod/cms/work/fibs/checkFile.list"
+        cmd=f"fibsQueue checkFile add {EXEC_FILE}.kraken-orphan; fibsQueue checkFile status"
         print(f"{cmd}")
-        os.system(f"fibsLock.py --config checkFile --cmd=\"{cmd}\"; wc /home/tier3/cmsprod/cms/work/fibs/checkFile.list")
+        os.system(cmd)

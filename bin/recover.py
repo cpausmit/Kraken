@@ -217,11 +217,7 @@ def process_dataset(dset,request_id,opts):
 
     # Update FIBS if needed
     if len(recover_db_entries)>0:
-        fibs_cmd = (
-            "cat /home/tier3/cmsprod/cms/work/fibs/checkFile.list checkFile.list "
-            "| sort -u > /tmp/new.list; mv /tmp/new.list /home/tier3/cmsprod/cms/work/fibs/checkFile.list"
-        )
-        run_cmd(f"fibsLock.py --config checkFile --cmd \"{fibs_cmd}\"", shell=True)
+        run_cmd("fibsQueue checkFile add checkFile.list", shell=True)
         run_cmd("kickCatalog -q", shell=True)
 
     # If not fast, generate catalogs and update web
