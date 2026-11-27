@@ -204,7 +204,11 @@ else
   echo " LD_LIBRARY_PATH: $LD_LIBRARY_PATH"
   echo " Exe: \
   $EXE -j $BASEDIR/${GPACK}.empty --numThreads $NTHREADS ${PY}.py $ADD $isMC inputFiles="`cat ./inputFiles | tr "\n" "," | sed 's/,$//'`" outputFile=kraken_000.root" 
+  startProgress
   $EXE -j $BASEDIR/${GPACK}.empty --numThreads $NTHREADS ${PY}.py $ADD $isMC inputFiles=`cat ./inputFiles | tr "\n" "," | sed 's/,$//'` outputFile=kraken_000.root
+  rc=$?
+  stopProgress
+  (exit $rc)
 fi
 
 rc=$?

@@ -1062,3 +1062,89 @@ function testBatch {
   fi
   return $batch
 }
+
+#---------------------------------------------------------------------------------------------------
+# Progress reporting: while cmsRun runs, publish the number of events processed so far into the
+# job ad (KrakenEventsDone, KrakenEventsTime) through the chirp connection to the shadow. Needs
+# "+WantIOProxy = True" in the submit file. Read by trackJobs.py (condor_q/condor_history).
+#---------------------------------------------------------------------------------------------------
+function chirpAttrs {
+  # usage: chirpAttrs <attr> <value> [<attr> <value> ...]   (values are ClassAd expressions)
+  local chirp=`command -v condor_chirp 2> /dev/null`
+  if [ ".$chirp" == "." ] && [ -n "$CONDOR_CONFIG" ] && command -v condor_config_val > /dev/null 2>&1
+  then
+    chirp="`condor_config_val LIBEXEC 2> /dev/null`/condor_chirp"
+  fi
+  if [ -x "$chirp" ]
+  then
+    while [ $# -ge 2 ]
+    do
+      $chirp set_job_attr "$1" "$2" || return 1
+      shift 2
+    done
+    return 0
+  fi
+  # no condor_chirp in reach (container): speak the chirp protocol ourselves
+  python3 - "$@" <<'PYEOF'
+import os,sys,socket
+from urllib.parse import quote
+cfg = os.environ.get('_CONDOR_CHIRP_CONFIG') or \
+      os.path.join(os.environ.get('_CONDOR_SCRATCH_DIR',os.environ.get('BASEDIR','.')),'.chirp.config')
+host,port,cookie = open(cfg).read().split()[:3]
+f = socket.create_connection((host,int(port)),timeout=30).makefile('rw')
+def cmd(c):
+    f.write(c + '\n'); f.flush()
+    rc = int(f.readline().strip() or -1)
+    if rc < 0:
+        sys.exit('chirp: %s failed (%d)'%(c.split()[0],rc))
+cmd('cookie ' + cookie)
+a = sys.argv[1:]
+for i in range(0,len(a)-1,2):
+    cmd('set_job_attr %s %s'%(quote(a[i]),quote(a[i+1])))
+PYEOF
+}
+
+function reportProgress {
+  # loop: every KRAKEN_PROGRESS_EVERY seconds (default 300) take the last cmsRun record number
+  local every=${KRAKEN_PROGRESS_EVERY:-300}
+  local stderr=${1:-$BASEDIR/_condor_stderr}
+  local n last=""
+  while sleep $every
+  do
+    n=`tail -c 20000 $stderr 2> /dev/null | grep -o 'Begin processing the [0-9]*' | tail -1 | awk '{print $4}'`
+    if [ -n "$n" ] && [ "$n" != "$last" ]
+    then
+      chirpAttrs KrakenEventsDone $n KrakenEventsTime `date +%s` 2>&1 | head -1
+      last=$n
+    fi
+  done
+}
+
+function startProgress {
+  # start the reporter in the background, remember its pid
+  if [ "$KRAKEN_PROGRESS_EVERY" == "0" ]
+  then
+    return
+  fi
+  if ! chirpAttrs KrakenEventsDone 0 KrakenEventsTime `date +%s`
+  then
+    echo " WARNING - chirp not working, no progress reporting"
+    return
+  fi
+  echo " INFO - progress reporting via chirp every ${KRAKEN_PROGRESS_EVERY:-300} s"
+  reportProgress "$@" &
+  PROGRESS_PID=$!
+}
+
+function stopProgress {
+  # stop the reporter and publish the final count
+  if [ -n "$PROGRESS_PID" ]
+  then
+    kill $PROGRESS_PID 2> /dev/null
+    wait $PROGRESS_PID 2> /dev/null
+    PROGRESS_PID=""
+    local stderr=${1:-$BASEDIR/_condor_stderr}
+    local n=`tail -c 20000 $stderr 2> /dev/null | grep -o 'Begin processing the [0-9]*' | tail -1 | awk '{print $4}'`
+    [ -n "$n" ] && chirpAttrs KrakenEventsDone $n KrakenEventsTime `date +%s` > /dev/null 2>&1
+  fi
+}

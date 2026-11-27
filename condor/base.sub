@@ -19,3 +19,6 @@ use_x509userproxy       = True
 x509userproxy           = $ENV(HOME)/tmp/x509up_u5410
 +AcctGroup              = "analysis"
 +AccountingGroup        = "analysis.$ENV(USER)"
+
+# job reports its progress (KrakenEventsDone) via chirp, see commonKraken.sh
++WantIOProxy            = True

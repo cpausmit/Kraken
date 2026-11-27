@@ -1,0 +1,8 @@
+[Unit]
+Description=Kraken job tracker (condor queue/history -> Bambu.JobAttempts) on %i
+
+[Service]
+Type=oneshot
+ExecCondition=/bin/bash -c 'test "$(hostname -s)" = "%i"'
+ExecStart=/bin/bash -c 'source %h/Tools/Kraken/setup.sh >/dev/null 2>&1; %h/Tools/Kraken/bin/trackJobs.py update >> %h/cms/logs/trackJobs.log 2>&1'
+TimeoutStartSec=1800
