@@ -181,6 +181,14 @@ else
   echo " INFO - last call failed: (rc=$rc)"
 fi
 
+# CMSSW_16_0_10 LepInJetProducer throws InvalidReference on some events (deterministic): skip those
+# events instead of failing the job, checkFile accepts the short output when the job report agrees
+if [ "$PY" == "nano" ] && [ "$VERSION" == "537" ]
+then
+  echo " INFO - TryToContinue on InvalidReference (bad events are skipped)"
+  echo "process.options.TryToContinue = cms.untracked.vstring('InvalidReference')" >> $WORKDIR/nano.py
+fi
+
 ####################################################################################################
 # run KRAKEN
 ####################################################################################################

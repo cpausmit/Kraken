@@ -14,6 +14,8 @@
 #   trackJobs.py progress <config> <version> [dataset [file]]   running jobs: events processed
 #                                            so far (reported by the job every 5 min via chirp,
 #                                            else '~' estimated from the site rate) and time left
+#   trackJobs.py plot    <config> <version> <dataset> [out.png]   job durations of a dataset:
+#                                            histogram (succeeded/failed) and duration vs events
 #   trackJobs.py show    <config> <version> [dataset [file]]  all attempts of a dataset or a file,
 #                                            without dataset of all datasets of the campaign
 #
@@ -409,6 +411,72 @@ def progress(db,config,version,dataset=None,fileName=None):
     print(' %d running job(s), %d with reported progress (~ = estimated from the site rate)'\
           %(len(rows),nReported))
 
+def plot(db,config,version,dataset,out=None):
+    # job durations of one dataset: histogram (succeeded / failed) and duration vs input events
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    c = db.cursor()
+    res = Resolver(c).request(config,version,dataset)
+    if res is None:
+        print(' no request for %s %s %s'%(config,version,dataset))
+        return
+    # succeeded: the run that finished (RunTime); failed: time spent executing (WallTime)
+    c.execute('select Status,ExitCode,RunTime,WallTime,NEvents from JobAttempts where RequestId=%s'
+              ' and Status in (3,4)',(res[0],))
+    ok,bad,okEvents = [],[],[]
+    for (status,exitCode,run,wall,nev) in c.fetchall():
+        if status == 4 and exitCode == 0 and run and run > 60:
+            ok.append(run/3600.); okEvents.append(nev)
+        elif wall and wall > 60:
+            bad.append(wall/3600.)
+    if not ok and not bad:
+        print(' no finished jobs recorded for %s'%(dataset))
+        return
+    blue,orange = '#2a78d6','#eb6834'                       # categorical slots 1 and 2
+    surface,ink,ink2,muted,grid = '#fcfcfb','#0b0b0b','#52514e','#898781','#e6e5e1'
+    plt.rcParams.update({'font.size':10,'text.color':ink,'axes.labelcolor':ink2,
+                         'xtick.color':muted,'ytick.color':muted,'axes.edgecolor':muted})
+    fig,(h,sc) = plt.subplots(1,2,figsize=(12,4.8),facecolor=surface)
+    for ax in (h,sc):
+        ax.set_facecolor(surface)
+        ax.grid(True,color=grid,linewidth=0.8); ax.set_axisbelow(True)
+        for side in ('top','right'):
+            ax.spines[side].set_visible(False)
+
+    # left: histogram, stacked so the bar height is all finished attempts
+    top = max(ok + bad)
+    bins = [ top*i/40. for i in range(41) ]
+    h.hist([ok,bad],bins=bins,stacked=True,color=[blue,orange],edgecolor=surface,linewidth=1.5,
+           label=['succeeded (%d)'%len(ok),'failed or removed (%d)'%len(bad)])
+    if ok:
+        med = statistics.median(ok)
+        h.axvline(med,color=ink2,linewidth=1.2,linestyle='--',label='median succeeded %.1f h'%med)
+    h.set_xlabel('job duration [h]'); h.set_ylabel('jobs')
+    h.legend(frameon=False,loc='upper right',labelcolor=ink2)
+    h.set_title('Duration of finished attempts',loc='left',color=ink,fontsize=11)
+
+    # right: duration vs input events, with the dataset's median rate as the prediction
+    if ok:
+        sc.scatter(okEvents,ok,s=12,color=blue,alpha=0.5,linewidths=0)
+        spe = statistics.median(r*3600./n for (r,n) in zip(ok,okEvents) if n > 0)
+        xmax = max(okEvents)
+        sc.plot([0,xmax],[0,xmax*spe/3600.],color=ink2,linewidth=2,linestyle='--')
+        sc.annotate('%.3f s/event'%spe,xy=(xmax,xmax*spe/3600.),xytext=(-4,6),
+                    textcoords='offset points',ha='right',color=ink2,fontsize=9)
+    sc.set_xlabel('input events'); sc.set_ylabel('job duration [h]')
+    sc.set_xlim(left=0); sc.set_ylim(bottom=0)
+    sc.set_title('Succeeded jobs: duration vs input events',loc='left',color=ink,fontsize=11)
+
+    fig.suptitle('%s %s  %s'%(config,version,dataset),x=0.01,ha='left',color=ink,fontsize=12)
+    fig.text(0.01,0.01,'failed jobs: total execution time; succeeded: last execution;'
+             ' %s'%time.strftime('%F %H:%M'),color=muted,fontsize=8)
+    fig.tight_layout(rect=(0,0.03,1,0.95))
+    if out is None:
+        out = 'jobs_%s_%s_%s.png'%(config,version,dataset.split('+')[0][:40])
+    fig.savefig(out,dpi=110,facecolor=surface)
+    print(' wrote %s (%d succeeded, %d failed)'%(out,len(ok),len(bad)))
+
 def show(db,config,version,dataset=None,fileName=None):
     # all attempts of one dataset (optionally one file) or, without dataset, of all datasets
     c = db.cursor()
@@ -464,6 +532,8 @@ if __name__ == '__main__':
         overdue(db,float(args[0]) if args else 3.)
     elif verb == 'progress' and len(args) in (2,3,4):
         progress(db,*args)
+    elif verb == 'plot' and len(args) in (3,4):
+        plot(db,*args)
     elif verb == 'sites' and len(args) == 2:
         sites(db,*args)
     elif verb == 'show' and len(args) in (2,3,4):
