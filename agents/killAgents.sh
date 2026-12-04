@@ -52,5 +52,6 @@ killAgent reviewd reviewRequests.py
 killAgent catalogd
 killAgent monitord
 killAgent cleanupd reviewRequests.py
+killAgent dashboardd generateStatus.py
 
 exit 0

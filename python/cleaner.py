@@ -318,13 +318,6 @@ class Cleaner:
             print(' Mkdir: %s'%(cmd))
         (rc,out,err) = self.rex.executeLocalAction(cmd)
 
-        # copy the indexer to make it pretty
-        cmd = 'cp ' + os.getenv('KRAKEN_AGENTS_BASE') + '/html/index-sample.php ' \
-            + '%s/%s/%s/%s/index.php'%(local,cfg,vers,dset)
-        if DEBUG>0:
-            print(' Index: %s'%(cmd))
-        (rc,out,err) = self.rex.executeLocalAction(cmd)
-
         # construct the script to make the tar ball
         self.logSaveScript += 'cd %s/logs/%s/%s/%s \n pwd \n tar --ignore-failed-read --create --gzip --file %s-%s-%s.tgz'\
             %(self.activity,cfg,vers,dset,cfg,vers,dset)

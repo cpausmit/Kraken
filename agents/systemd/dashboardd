@@ -1,0 +1,14 @@
+[Unit]
+Description=Dashboard - keeps the monitoring dashboard's status.json fresh.
+After=syslog.target
+
+[Service]
+ExecStart=/usr/local/Kraken/agents/dashboardd
+PIDFile=/var/run/dashboardd.pid
+Type=simple
+RemainAfterExit=no
+User=cmsprod
+Group=submit-cms
+
+[Install]
+WantedBy=multi-user.target

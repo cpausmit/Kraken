@@ -92,10 +92,6 @@ do
           stdbuf -o0 -e0 \
           $KRAKEN_BASE/bin/reviewRequests.py --config=$cfg --version=$vrs --cmssw=$py \
                  --displayOnly=1 >  $KRAKEN_AGENTS_LOG/${daemon}/status-$py
-    
-          # make sure ascii files get 'dressing'
-          $KRAKEN_BASE/bin/htmlDressing.py --input=$KRAKEN_AGENTS_LOG/${daemon}/status-$py \
-                                          --version=$vrs
 
           # keep log files up to speed
           rsync -Cavz $KRAKEN_AGENTS_LOG/${daemon} $KRAKEN_AGENTS_WWW >& /dev/null

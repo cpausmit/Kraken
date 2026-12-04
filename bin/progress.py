@@ -124,17 +124,14 @@ def write_plots(config,version,dataset):
 
     #print(" Writing plots ...")
     
-    base = os.getenv('KRAKEN_AGENTS_BASE')
     logs = os.getenv('KRAKEN_AGENTS_LOG')
     
-    # make the directory, copy the index file and move the plots
+    # make the directory and move the plots (the dashboard reads status.json, not a per-dir index)
     if dataset == "":
         cmd  = "mkdir -p %s/reviewd/%s/%s/"%(logs,config,version)
-        cmd += "; cp %s/html/index.php %s/reviewd/%s/%s/"%(base,logs,config,version)
         cmd += "; mv %s*.png %s/reviewd/%s/%s/"%(options.name,logs,config,version)
     else:
         cmd  = "mkdir -p %s/reviewd/%s/%s/%s"%(logs,config,version,dataset)
-        cmd += "; cp %s/html/index-sample.php %s/reviewd/%s/%s/%s/index.php"%(base,logs,config,version,dataset)
         cmd += "; mv %s_*.png %s/reviewd/%s/%s/%s/"%(options.name,logs,config,version,dataset)
     os.system(cmd)
 
