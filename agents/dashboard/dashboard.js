@@ -36,7 +36,7 @@
   // job counts of a version (absent in status.json written before the counts were added)
   function jobCounts(v) {
     if (v.n_total === undefined) return '';
-    return v.n_done + '/' + v.n_total + ' done, run ' + v.n_running + ', idle ' + v.n_idle +
+    return v.n_done + '/' + v.n_total + ' done, ' + (v.n_total - v.n_done) + ' missing, run ' + v.n_running + ', idle ' + v.n_idle +
            ', held ' + v.n_held + ', nocat ' + v.n_nocatalog;
   }
 
@@ -163,7 +163,7 @@
     var base = 'reviewd/' + config + '/' + version + '/' + dataset + '/';
     var html = '<h1>' + link(config + '/' + version, config + '/' + version) + ' / ' +
                esc(dataset) + ' ' + badge(s.health) + '</h1>';
-    html += '<p>' + s.n_done + '/' + s.n_total + ' done, ' + s.n_nocatalog + ' not yet catalogued -- ' +
+    html += '<p>' + s.n_done + '/' + s.n_total + ' done, ' + (s.n_total - s.n_done) + ' missing, ' + s.n_nocatalog + ' not yet catalogued -- ' +
             'batch ' + s.n_batch + ', idle ' + s.n_idle + ', running ' + s.n_running + ', held ' + s.n_held + '</p>';
 
     html += renderActions(s);
