@@ -60,7 +60,7 @@ function customise {
   then
       echo "Bmm5/NanoAOD/nano_cff.nanoAOD_customizeDileptonPlusX --customise=Bmm5/NanoAOD/nano_cff.nanoAOD_customizeV0ForMuonFake --customise=Bmm5/NanoAOD/nano_cff.nanoAOD_customizeBmmMuonId \
             --customise_commands=\"process.add_(cms.Service('InitRootHandlers',EnableIMT=cms.untracked.bool(False)))\""
-  elif [ "$version" == "535" ] || [ "$version" == "536" ]
+  elif [ "$version" == "535" ] || [ "$version" == "536" ] || [ "$version" == "537" ]
   then
       if [ "`echo $dataset | grep +Run2022`" != "" ] || [ "`echo $dataset | grep +Run3Summer22MiniAODv3`" != "" ] 
       then
@@ -112,13 +112,17 @@ function era_data {
   dataset=`echo $1 |sed -e 's#^/##' -e 's#/#+#'`
   cmssw="$2"
 
-  if [  "`echo $cmssw | grep ^15_`" != "" ]
+  if [  "`echo $cmssw | grep ^1[56]_`" != "" ]
   then
     if   [ "`echo $dataset | grep +Run202[2-4]`" != "" ] 
     then
       echo Run3,run3_nanoAOD_pre142X
       return
     elif [ "`echo $dataset | grep +Run2025`" != "" ] 
+    then
+      echo Run3
+      return
+    elif [ "`echo $dataset | grep +Run2026`" != "" ] 
     then
       echo Run3
       return
@@ -324,9 +328,16 @@ function conditions_data {
   dataset=`echo $1 |sed -e 's#^/##' -e 's#/#+#'`
   cmssw="$2"
   
-  if [  "`echo $cmssw | grep ^15_`" != "" ]
+  if [  "`echo $cmssw | grep ^1_`" != "" ]
   then
     if   [ "`echo $dataset | grep +Run202[2-5]`" != "" ] 
+    then
+      echo auto:run3_data_prompt
+      return
+    fi
+  elif [  "`echo $cmssw | grep ^1[56]_`" != "" ]
+  then
+    if   [ "`echo $dataset | grep +Run202[2-6]`" != "" ] 
     then
       echo auto:run3_data_prompt
       return
