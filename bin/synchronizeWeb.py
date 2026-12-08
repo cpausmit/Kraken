@@ -57,7 +57,13 @@ else:
     print(' ==== DATE (%s) ===='%(cmd))
 
 # issue full rsync on the log directory
-cmd = "rsync -Cavz --delete " + os.getenv('KRAKEN_AGENTS_LOG') + ' ' \
+#
+# --inplace: rewrite changed files in the web area instead of renaming a temporary copy over
+# them. The web server (ppc = t3desk008) sees this area over NFS, and its client kept resolving
+# a renamed-over status.json to the old file for hours (2026-12-07). A file rewritten in place
+# keeps its inode, so the server sees the new content as soon as its attribute cache expires.
+# A reader can catch a half-written file; the dashboard then just keeps its last good view.
+cmd = "rsync -Cavz --inplace --delete " + os.getenv('KRAKEN_AGENTS_LOG') + ' ' \
     +                           os.getenv('KRAKEN_AGENTS_WWW') + '/../'
 print(' Synchronizing: %s'%(cmd))
 
