@@ -8,7 +8,8 @@ DEBUG = int(os.environ.get('T2TOOLS_DEBUG',0))
 
 DATA = os.environ.get('KRAKEN_SE_BASE','/cms/store/user/paus')
 CATALOG = os.environ.get('KRAKEN_CATALOG_OUTPUT','/home/tier3/cmsprod/catalog/t2mit')
-XRDSE = 'root://xrootd.cmsaf.mit.edu/'
+#XRDSE = 'root://xrootd.cmsaf.mit.edu/'
+XRDSE = 'root://t2dsk0011.cmsaf.mit.edu/'
 
 Db = MySQLdb.connect(read_default_file="/home/tier3/cmsprod/.my.cnf",read_default_group="mysql",db="Bambu")
 Cursor = Db.cursor()

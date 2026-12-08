@@ -716,10 +716,11 @@ function saveOutputFile {
   pwd=`pwd`
     
   # define base output location
-  REMOTE_SERVER="se01.cmsaf.mit.edu"
+  #REMOTE_SERVER="se01.cmsaf.mit.edu"
+  REMOTE_SERVER="t2dsk0011.cmsaf.mit.edu"
   REMOTE_BASE="/cms/store"
   REMOTE_USER_DIR="/user/paus/$CONFIG/$VERSION"
-  REMOTE_SERVER_XRD="xrootd.cmsaf.mit.edu"
+  REMOTE_SERVER_XRD="t2dsk0011.cmsaf.mit.edu"
   REMOTE_BASE_XRD="/store"
 
   # upload under a temporary '_copy' name and rename to the final '_tmp' name only once the copy is
@@ -900,7 +901,7 @@ function downloadFile {
   # in case this is private MIT Tier-2 data
   if [ "`echo $lfn | grep store/user/paus`" != "" ]
   then
-    serverList="xrootd.cmsaf.mit.edu xrootd1.cmsaf.mit.edu xrootd10.cmsaf.mit.edu "
+    serverList="t2dsk0011.cmsaf.mit.edu xrootd.cmsaf.mit.edu xrootd1.cmsaf.mit.edu xrootd10.cmsaf.mit.edu "
   fi
 
   echo ""
