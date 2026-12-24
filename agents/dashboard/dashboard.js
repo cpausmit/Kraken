@@ -252,9 +252,9 @@
     var a = tree.agents[name];
     if (!a) return '<p>Unknown agent: ' + esc(name) + '</p>';
 
-    var html = '<h1>' + esc(name) + ' agent</h1>';
+    var html = '';
     if (a.plots.length) {
-      html += '<h2>Plots</h2><div class="plots">' + a.plots.map(function (p) {
+      html += '<div class="plots">' + a.plots.map(function (p) {
         var url = name + '/' + p;
         return '<a href="' + url + '"><img src="' + bustImg(url) + '"></a>';
       }).join('') + '</div>';
@@ -300,13 +300,14 @@
     }
   }
 
-  // detail.html?agent=NAME: mark that agent's button in the agent bar
+  // mark the button of the page shown: the agent on detail.html?agent=NAME, otherwise the
+  // overview button (the overview itself and the campaign/sample pages reached from it)
   function markCurrentAgent() {
     var agent = new URLSearchParams(window.location.search).get('agent');
     var btns = document.querySelectorAll('.agentbar a.agent-btn');
     for (var i = 0; i < btns.length; i++) {
       var name = new URLSearchParams(btns[i].search).get('agent');
-      if (agent && name === agent) {
+      if (agent ? name === agent : btns[i].classList.contains('home')) {
         btns[i].classList.add('current');
         btns[i].setAttribute('aria-current', 'page');
       }

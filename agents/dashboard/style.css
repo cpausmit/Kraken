@@ -93,6 +93,9 @@ h1, h2 { font-weight: bold; color: #405050; }
 .agentbar a.agent-btn:hover, .agentbar a.agent-btn:focus-visible {
   color: #0B1B2B; background: #8FA3B3; border-color: #8FA3B3; text-decoration: none; outline: none;
 }
+/* home button to the overview, set apart from the agents */
+.agentbar a.agent-btn.home { margin-right: 12px; }
+#content { margin-top: 14px; }
 /* the agent whose page is shown */
 .agentbar a.agent-btn.current, .agentbar a.agent-btn.current:visited {
   color: #0B1B2B; background: #E9E6E0; border-color: #E9E6E0;
