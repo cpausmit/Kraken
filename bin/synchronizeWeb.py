@@ -46,8 +46,9 @@ myRx = rex.Rex()
 cmd = "date >& " + os.getenv('KRAKEN_AGENTS_LOG')  + '/heartbeat'
 (rc,out,err) = myRx.executeLocalAction(cmd)
 
-# update our cycle info (needed for the active productions)
-cmd = "cp  " + os.getenv('KRAKEN_AGENTS_BASE') + "/cycle.cfg " + os.getenv('KRAKEN_AGENTS_LOG')
+# update our cycle info (needed for the active productions): the agents source the one in
+# KRAKEN_BASE in every loop, the copy in KRAKEN_AGENTS_BASE is only refreshed by an install
+cmd = "cp  " + os.getenv('KRAKEN_BASE') + "/agents/cycle.cfg " + os.getenv('KRAKEN_AGENTS_LOG')
 (rc,out,err) = myRx.executeLocalAction(cmd)
 
 if rc != 0:

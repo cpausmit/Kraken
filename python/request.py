@@ -84,13 +84,18 @@ class Request:
             f    = line.split()
             file = (f[1].split("/")).pop()
             self.sample.addCompletedJob(file)
-        # now also look at the temporary files (not yet cataloged)
+        # now also look at the temporary files (not yet cataloged): '_tmp' and also '_copy', the
+        # upload name a job leaves when its rename to '_tmp' fails (checkFile promotes it after
+        # MIN_AGE). Not counting '_copy' made every such output look missing until checkFile got
+        # to it, and reviewd resubmitted it: duplicate jobs (a third of nanohr/D08).
         cmd = 'list ' + path + '/' + os.getenv('KRAKEN_TMP_PREFIX') \
-            + '*/  2> /dev/null | grep _tmp.root'
+            + '*/  2> /dev/null | grep -E "_(tmp|copy)\\.root"'
         for line in os.popen(cmd).readlines():  # run command
             f    = line.split()
             file = (f[1].split("/")).pop()
-            file = file.replace('_tmp','')
+            file = file.replace('_tmp.root','.root').replace('_copy.root','.root')
+            if file in self.sample.noCatalogJobs:  # both names at once only in a short race
+                continue
             self.sample.addNoCatalogJob(file)
         if DEBUG > 0:
             print(' NOCATAL - Jobs: %6d'%(len(self.sample.noCatalogJobs)))
