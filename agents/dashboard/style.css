@@ -13,6 +13,21 @@
   font-style: normal;
   font-display: swap;
 }
+/* Play (OFL-licensed, see OFL-Play.txt) for the hero header -- self-hosted like Kraken Mono. */
+@font-face {
+  font-family: "Kraken Play";
+  src: url("Play-Regular.ttf?v=1") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Kraken Play";
+  src: url("Play-Bold.ttf?v=1") format("truetype");
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
 pre, code { font-family: "Kraken Mono", "Noto Sans Mono", monospace; }
 a:link    { color: #202020; background-color: transparent; text-decoration: none; }
 a:visited { color: #0074AA; background-color: transparent; text-decoration: none; }
@@ -28,7 +43,32 @@ body {
 
 h1, h2 { font-weight: bold; color: #405050; }
 
-.banner { width: 850px; max-width: 100%; }
+/* Hero header: a 6:1 strip that scales with its width. Text sizes are in container units
+   (cqw, 1% of the strip's width) after a px fallback for browsers without container queries. */
+.hero {
+  container-type: inline-size;
+  width: 850px; max-width: 100%;
+  aspect-ratio: 6 / 1;
+  background: #0B1B2B;
+  overflow: hidden;
+}
+.hero-inner {
+  height: 100%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px 0 44px; padding: 0 4.5cqw 0 5.2cqw;
+}
+.hero-text { font-family: "Kraken Play", "Helvetica Neue", arial, sans-serif; }
+.hero-eyebrow {
+  margin: 0; color: #3FD0C9; text-transform: uppercase; letter-spacing: 0.16em;
+  font-size: 11px; font-size: 1.35cqw;
+}
+.hero-title {
+  margin: 0; color: #F4F7FA; font-weight: bold; line-height: 0.95; letter-spacing: -0.03em;
+  font-size: 56px; font-size: 6.6cqw;
+  margin: 3px 0 6px; margin: 0.35cqw 0 0.7cqw;
+}
+.hero-sub { margin: 0; color: #B7C9D6; font-size: 15px; font-size: 1.8cqw; }
+.hero-art { height: 94%; width: auto; flex-shrink: 0; }
 
 .plots img { width: 30%; margin: 2px; }
 

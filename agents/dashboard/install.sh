@@ -34,6 +34,7 @@ echo " "
 echo " Copy images from $KRAKEN_BASE"
 cp $KRAKEN_BASE/agents/dashboard/images/{Kraken,agent}*jpg \
    $KRAKEN_BASE/agents/dashboard/images/kraken.png \
+   $KRAKEN_BASE/agents/dashboard/images/kraken-art.svg \
    $KRAKEN_AGENTS_LOG
 
 # static dashboard assets (HTML/CSS/JS) -- these are never regenerated per-cycle, only status.json is
@@ -42,6 +43,9 @@ cp $KRAKEN_BASE/agents/dashboard/style.css \
    $KRAKEN_BASE/agents/dashboard/index.html \
    $KRAKEN_BASE/agents/dashboard/detail.html \
    $KRAKEN_BASE/agents/dashboard/dashboard.js \
+   $KRAKEN_BASE/agents/dashboard/Play-Regular.ttf \
+   $KRAKEN_BASE/agents/dashboard/Play-Bold.ttf \
+   $KRAKEN_BASE/agents/dashboard/OFL-Play.txt \
    $KRAKEN_AGENTS_LOG
 
 # update web pages from log area
