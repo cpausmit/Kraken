@@ -5,10 +5,10 @@
 <link rel="shortcut icon" type="image/x-icon" href="kraken.png?v=2" />
 <!-- bump ?v= on every style.css/dashboard.js change -- Apache sends no Cache-Control here,
      so an unversioned href can stick in a browser's cache long after the file is updated -->
-<link rel="stylesheet" href="style.css?v=6" />
+<link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
-<hr>
+<div class="top">
 <header class="hero">
 <div class="hero-inner">
 <div class="hero-text">
@@ -19,14 +19,17 @@
 <img class="hero-art" src="kraken-art.svg?v=1" alt="">
 </div>
 </header>
+<nav class="agentbar" aria-label="Agents">
+<span class="agentbar-label">Agents</span>
+<a class="agent-btn" href="detail.html?agent=catalogd" title="catalog creation log">catalogd</a>
+<a class="agent-btn" href="detail.html?agent=cleanupd" title="cleanup logs">cleanupd</a>
+<a class="agent-btn" href="detail.html?agent=monitord" title="monitor for cataloging">monitord</a>
+<a class="agent-btn" href="detail.html?agent=reviewd" title="request review logs">reviewd</a>
+</nav>
+</div>
 
-<table class="cards"><tr><td valign="top">
 <h2>Status</h2>
-<div id="campaigns">Loading...</div>
-</td><td valign="top">
-<h2>The Agents</h2>
-<div id="agents"></div>
-</td></tr></table>
+<div id="campaigns" class="status">Loading...</div>
 
 <hr>
 <p class="footer">
@@ -34,6 +37,6 @@
 -- <a href="http://web.mit.edu/physics/people/faculty/paus_christoph.html">Christoph Paus</a>
 </p>
 
-<script src="dashboard.js?v=5" defer></script>
+<script src="dashboard.js?v=6" defer></script>
 </body>
 </html>

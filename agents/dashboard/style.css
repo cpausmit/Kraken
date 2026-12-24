@@ -43,6 +43,14 @@ body {
 
 h1, h2 { font-weight: bold; color: #405050; }
 
+/* Sticky top: the hero and the agent bar stay put while the status below scrolls under them. */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  width: 850px; max-width: 100%;
+  background: #ffefef;
+  padding-top: 14px;
+}
+
 /* Hero header: a 6:1 strip that scales with its width. Text sizes are in container units
    (cqw, 1% of the strip's width) after a px fallback for browsers without container queries. */
 .hero {
@@ -69,6 +77,54 @@ h1, h2 { font-weight: bold; color: #405050; }
 }
 .hero-sub { margin: 0; color: #B7C9D6; font-size: 15px; font-size: 1.8cqw; }
 .hero-art { height: 94%; width: auto; flex-shrink: 0; }
+
+/* Agent bar: one line of buttons attached under the hero, in its colours */
+.agentbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  background: #13283C; border-top: 1px solid #2B4257;
+  padding: 8px 12px 8px 44px;
+  font-family: "Kraken Play", "Helvetica Neue", arial, sans-serif;
+  box-shadow: 0 4px 8px -6px rgba(11, 27, 43, 0.6);
+}
+.agentbar-label {
+  color: #8FA3B3; font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; margin-right: 6px;
+}
+.agentbar a.agent-btn, .agentbar a.agent-btn:visited {
+  color: #E9E6E0; background: transparent; text-decoration: none;
+  border: 1px solid #3A5670; border-radius: 999px;
+  padding: 5px 14px; font-size: 14px; line-height: 1.2;
+}
+.agentbar a.agent-btn:hover, .agentbar a.agent-btn:focus-visible {
+  color: #0B1B2B; background: #3FD0C9; border-color: #3FD0C9; text-decoration: none; outline: none;
+}
+
+/* Status: active and inactive campaigns as two sections of one table, so the columns align */
+.status { width: 850px; max-width: 100%; overflow-x: auto; }
+table.campaigns {
+  border-collapse: collapse; width: 100%;
+  background: #fff; border: 1px solid #e3cfcf;
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+table.campaigns th, table.campaigns td { padding: 4px 10px; text-align: left; white-space: nowrap; }
+table.campaigns thead th {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #5a6a6a;
+  border-bottom: 2px solid #e3cfcf;
+}
+table.campaigns .num { text-align: right; }
+table.campaigns td.zero { color: #a8b4b4; }
+table.campaigns tr.section th {
+  background: #f7e9e9; color: #405050; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+  padding-top: 7px; padding-bottom: 5px;
+}
+table.campaigns tr.section .count {
+  display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px;
+  background: #405050; color: #fff; font-size: 11px; letter-spacing: 0;
+}
+table.campaigns tbody tr:not(.section) td { border-bottom: 1px solid #f1e4e4; }
+table.campaigns tbody.inactive td { color: #607070; }
+table.campaigns tbody.inactive td.zero { color: #b5bfbf; }
+table.campaigns td.none { color: #8a9a9a; font-style: italic; }
+table.campaigns .badge { min-width: 3.5em; }
 
 .plots img { width: 30%; margin: 2px; }
 

@@ -6,8 +6,6 @@
   'use strict';
 
   var POLL_MS = 20000;
-  var AGENT_NAMES = { catalogd: 'catalog creation log', cleanupd: 'cleanup logs',
-                      monitord: 'monitor for cataloging', reviewd: 'request review logs' };
 
   function esc(s) {
     var d = document.createElement('div');
@@ -73,38 +71,49 @@
                    ' -- generated ' + esc(fmtAge(Math.round(Date.now() / 1000) - tree.generated_at));
   }
 
+  function num(n) {
+    return (n === undefined || n === null) ? '' : Number(n).toLocaleString('en-US');
+  }
+
+  // one row per campaign version; the active and the inactive ones go into two sections of the
+  // same table, so their columns line up
+  function campaignRow(config, version, v) {
+    var has = v.n_total !== undefined;
+    return '<tr><td class="health">' + badge(v.health) + catalogBadge(v) + '</td>' +
+      '<td class="name">' + link(config + '/' + version, config + '/' + version) + '</td>' +
+      ['n_done', 'n_total'].map(function (k) { return '<td class="num">' + (has ? num(v[k]) : '') + '</td>'; }).join('') +
+      '<td class="num">' + (has ? num(v.n_total - v.n_done) : '') + '</td>' +
+      ['n_running', 'n_idle', 'n_held', 'n_nocatalog'].map(function (k) {
+        return '<td class="num' + (has && v[k] ? '' : ' zero') + '">' + (has ? num(v[k]) : '') + '</td>';
+      }).join('') + '</tr>';
+  }
+
   function renderOverview(tree) {
     var out = document.getElementById('campaigns');
     if (!out) return;
 
-    var html = '<pre>';
-    var configs = Object.keys(tree.campaigns).sort();
-    if (configs.length === 0) {
-      html += '(no campaigns found)\n';
-    }
-    configs.forEach(function (config) {
-      var versions = Object.keys(tree.campaigns[config]).sort();
-      versions.forEach(function (version) {
+    var active = [], inactive = [];
+    Object.keys(tree.campaigns).sort().forEach(function (config) {
+      Object.keys(tree.campaigns[config]).sort().forEach(function (version) {
         var v = tree.campaigns[config][version];
-        var counts = jobCounts(v);
-        html += badge(v.health) + catalogBadge(v) + ' ' + (v.active ? '(active) ' : '') +
-                link(config + '/' + version, config + '/' + version) +
-                (counts ? '  ' + esc(counts) : '') + '\n';
+        (v.active ? active : inactive).push(campaignRow(config, version, v));
       });
     });
-    html += '</pre>';
-    out.innerHTML = html;
-
-    var agentsOut = document.getElementById('agents');
-    if (agentsOut) {
-      var ahtml = '<pre>';
-      Object.keys(AGENT_NAMES).forEach(function (name) {
-        ahtml += '    <a href="detail.html?agent=' + encodeURIComponent(name) + '">' + esc(name) +
-                 '</a> -- ' + esc(AGENT_NAMES[name]) + '\n';
-      });
-      ahtml += '</pre>';
-      agentsOut.innerHTML = ahtml;
+    if (!active.length && !inactive.length) {
+      out.innerHTML = '<p>(no campaigns found)</p>';
+      return;
     }
+
+    function section(title, rows, cls) {
+      return '<tbody class="' + cls + '"><tr class="section"><th colspan="9">' + esc(title) +
+             ' <span class="count">' + rows.length + '</span></th></tr>' +
+             (rows.length ? rows.join('') : '<tr><td colspan="9" class="none">none</td></tr>') + '</tbody>';
+    }
+    out.innerHTML = '<table class="campaigns"><thead><tr>' +
+      '<th>Health</th><th>Campaign</th><th class="num">Done</th><th class="num">Total</th>' +
+      '<th class="num">Missing</th><th class="num">Run</th><th class="num">Idle</th>' +
+      '<th class="num">Held</th><th class="num">NoCat</th></tr></thead>' +
+      section('Active', active, 'active') + section('Not active', inactive, 'inactive') + '</table>';
   }
 
   function renderVersion(tree, config, version) {
