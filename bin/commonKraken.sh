@@ -70,6 +70,10 @@ function customise {
 	echo "Bmm5/NanoAOD/nano_cff.nanoAOD_customizeDileptonPlusX --customise=Bmm5/NanoAOD/nano_cff.nanoAOD_customizeV0ForMuonFake --customise=Bmm5/NanoAOD/nano_cff.nanoAOD_customizeBmmMuonId \
             --customise_commands=\"process.add_(cms.Service('InitRootHandlers',EnableIMT=cms.untracked.bool(False)))\""
       fi
+  elif [ "$version" == "G00" ]
+  then
+    echo "Diffractive/NanoAOD/nano_cff.nanoAOD_customizeDiffractive \
+            --customise_commands=\"process.add_(cms.Service('InitRootHandlers',EnableIMT=cms.untracked.bool(False)))\""
   elif [ "$version" == "A00" ] || [ "$version" == "A01" ] || [ "$version" == "A02" ]
   then
     echo "PhysicsTools/SUEPNano/nano_suep_cff.SUEPNano_customize \
@@ -194,6 +198,17 @@ function era_mc {
   cmssw="$2"
 
   #  GJets_HT-600ToInf_TuneCP5_13TeV-madgraphMLM-pythia8+RunIISummer20UL16NanoAODv2-106X_mcRun2_asymptotic_v15-v1+NANOAODSIM
+
+  # 2026 low-pileup campaigns (nanodf/G00, CMSSW 16): matched by campaign, ahead of the release logic
+  if   [ "`echo $dataset | grep +RunIII2026LowPUSummer26MiniAODv6`" != "" ]
+  then
+    echo Run3_2026
+    return
+  elif [ "`echo $dataset | grep +Run3Winter26MiniAODv6`" != "" ]
+  then
+    echo Run3_2025
+    return
+  fi
 
   if   [  "`echo $cmssw | grep ^15_`" != "" ]
   then
@@ -455,6 +470,17 @@ function conditions_mc {
   dataset=`echo $1 |sed -e 's#^/##' -e 's#/#+#'`
   cmssw="$2"
   
+  # 2026 low-pileup campaigns (nanodf/G00, CMSSW 16): matched by campaign, ahead of the release logic
+  if   [ "`echo $dataset | grep +RunIII2026LowPUSummer26MiniAODv6`" != "" ]
+  then
+    echo 160X_mcRun3_2026_lowPU_v3
+    return
+  elif [ "`echo $dataset | grep +Run3Winter26MiniAODv6`" != "" ]
+  then
+    echo 150X_mcRun3_realistic_EOY25_forTSGStudies_v3
+    return
+  fi
+
   if   [  "`echo $cmssw | grep ^15_`" != "" ]
   then
     if   [ "`echo $dataset | grep +RunIII2024Summer24MiniAODv6`" != "" ]
