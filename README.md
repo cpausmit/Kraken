@@ -1,3 +1,5 @@
+<p align="center"><img src="logo/kraken-banner.png" alt="Kraken: CMS data processing framework" width="100%"></p>
+
 ## Kraken
 
 Kraken is a processing tool that allows the user to run on either official CMS data/MC samples or on locally produced Panda files. It uses a number of other packages and relies on a database to manage requests and the output files.
