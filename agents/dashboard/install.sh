@@ -35,6 +35,8 @@ echo " Copy images from $KRAKEN_BASE"
 cp $KRAKEN_BASE/agents/dashboard/images/{Kraken,agent}*jpg \
    $KRAKEN_BASE/agents/dashboard/images/kraken.png \
    $KRAKEN_BASE/agents/dashboard/images/kraken-art.svg \
+   $KRAKEN_BASE/agents/dashboard/images/kraken-states.svg \
+   $KRAKEN_BASE/agents/dashboard/images/kraken-architecture.svg \
    $KRAKEN_BASE/agents/dashboard/images/kraken-art2.svg \
    $KRAKEN_AGENTS_LOG
 
@@ -43,6 +45,7 @@ echo " Copy dashboard assets"
 cp $KRAKEN_BASE/agents/dashboard/style.css \
    $KRAKEN_BASE/agents/dashboard/index.html \
    $KRAKEN_BASE/agents/dashboard/detail.html \
+   $KRAKEN_BASE/agents/dashboard/how.html \
    $KRAKEN_BASE/agents/dashboard/dashboard.js \
    $KRAKEN_BASE/agents/dashboard/Play-Regular.ttf \
    $KRAKEN_BASE/agents/dashboard/Play-Bold.ttf \

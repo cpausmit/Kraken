@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 680" width="1180" height="680" font-family="'Kraken Play', Play, 'Liberation Sans', Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Kraken architecture</title><desc id="d">Kraken architecture: configuration, the agents on t3desk000, the HTCondor schedds and workers, the Bambu database, the FiBS checkFile engines, Tier-2 storage and the catalog and web pages, connected by the numbered steps 1 to 8 of the state diagram.</desc>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2A3A4A"/></marker>
+<marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0392B"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="1179" height="679" rx="10" fill="#FFFFFF" stroke="#E3CFCF"/>
+<text x="40" y="44" font-size="22" fill="#0B1B2B" font-weight="bold" text-anchor="start">How Kraken works</text>
+<text x="40" y="66" font-size="12.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">agents on t3desk000 drive the work, HTCondor runs it, FiBS checks it.  Numbered steps as in the state diagram.</text>
+<rect x="30" y="90" width="270" height="250" rx="12" fill="#F7F3EA" stroke="#7A6A4A" stroke-width="1.4"/>
+<text x="44" y="114" font-size="14.5" fill="#7A6A4A" font-weight="bold" text-anchor="start">Configuration</text>
+<text x="44" y="138" font-size="12" fill="#7A6A4A" font-weight="bold" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">addRequest.py</text>
+<text x="44" y="153" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">request: cfg, version, py, dataset</text>
+<text x="44" y="171" font-size="12" fill="#7A6A4A" font-weight="bold" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">agents/cycle.cfg</text>
+<text x="44" y="186" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">active cfg:version:py sets</text>
+<text x="44" y="204" font-size="12" fill="#7A6A4A" font-weight="bold" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">&lt;cfg&gt;/&lt;ver&gt;/&lt;py&gt;.py</text>
+<text x="44" y="219" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">(empty for nano: cmsDriver)</text>
+<text x="44" y="237" font-size="12" fill="#7A6A4A" font-weight="bold" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">bin/commonKraken.sh</text>
+<text x="44" y="252" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">customise, era, conditions</text>
+<text x="44" y="270" font-size="12" fill="#7A6A4A" font-weight="bold" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">cmssw/&lt;ver&gt;/CMSSW_x</text>
+<text x="44" y="285" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">release + kraken_x.tgz</text>
+<text x="44" y="303" font-size="12" fill="#7A6A4A" font-weight="bold" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">cms/jobs/{lfns,jobs}</text>
+<text x="44" y="318" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">input file lists</text>
+<rect x="340" y="90" width="460" height="250" rx="12" fill="#EEF1F5" stroke="#0B1B2B" stroke-width="1.4"/>
+<text x="354" y="114" font-size="14.5" fill="#0B1B2B" font-weight="bold" text-anchor="start">Kraken agents</text>
+<text x="788" y="114" font-size="11" fill="#5A6A7A" font-weight="normal" text-anchor="end">t3desk000, systemd</text>
+<rect x="575" y="125" width="210" height="52" rx="7" fill="#FFFFFF" stroke="#0B1B2B" stroke-width="1.2"/>
+<text x="585" y="144" font-size="13" fill="#0B1B2B" font-weight="bold" text-anchor="start">reviewd</text>
+<text x="776" y="144" font-size="10.5" fill="#5A6A7A" font-weight="normal" text-anchor="end">1 h</text>
+<text x="585" y="161" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">find missing units, submit</text>
+<rect x="575" y="195" width="210" height="52" rx="7" fill="#FFFFFF" stroke="#0B1B2B" stroke-width="1.2"/>
+<text x="585" y="214" font-size="13" fill="#0B1B2B" font-weight="bold" text-anchor="start">cleanupd</text>
+<text x="776" y="214" font-size="10.5" fill="#5A6A7A" font-weight="normal" text-anchor="end">5 min</text>
+<text x="585" y="231" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">held jobs: logs, condor_rm</text>
+<rect x="575" y="265" width="210" height="52" rx="7" fill="#FFFFFF" stroke="#0B1B2B" stroke-width="1.2"/>
+<text x="585" y="284" font-size="13" fill="#0B1B2B" font-weight="bold" text-anchor="start">trackJobs</text>
+<text x="776" y="284" font-size="10.5" fill="#5A6A7A" font-weight="normal" text-anchor="end">timer</text>
+<text x="585" y="301" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">condor → JobAttempts</text>
+<rect x="355" y="125" width="210" height="52" rx="7" fill="#FFFFFF" stroke="#0B1B2B" stroke-width="1.2"/>
+<text x="365" y="144" font-size="13" fill="#0B1B2B" font-weight="bold" text-anchor="start">monitord</text>
+<text x="556" y="144" font-size="10.5" fill="#5A6A7A" font-weight="normal" text-anchor="end">5 min</text>
+<text x="365" y="161" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">cataloging plots</text>
+<rect x="355" y="195" width="210" height="52" rx="7" fill="#FFFFFF" stroke="#0B1B2B" stroke-width="1.2"/>
+<text x="365" y="214" font-size="13" fill="#0B1B2B" font-weight="bold" text-anchor="start">catalogd</text>
+<text x="556" y="214" font-size="10.5" fill="#5A6A7A" font-weight="normal" text-anchor="end">5 min</text>
+<text x="365" y="231" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">checkFile queue, catalogs</text>
+<rect x="355" y="265" width="210" height="52" rx="7" fill="#FFFFFF" stroke="#0B1B2B" stroke-width="1.2"/>
+<text x="365" y="284" font-size="13" fill="#0B1B2B" font-weight="bold" text-anchor="start">dashboardd</text>
+<text x="556" y="284" font-size="10.5" fill="#5A6A7A" font-weight="normal" text-anchor="end">30 s</text>
+<text x="365" y="301" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">status.json, web sync</text>
+<rect x="880" y="90" width="270" height="250" rx="12" fill="#E6EFFA" stroke="#2B6CB0" stroke-width="1.4"/>
+<text x="894" y="114" font-size="14.5" fill="#2B6CB0" font-weight="bold" text-anchor="start">HTCondor</text>
+<rect x="895" y="125" width="240" height="62" rx="7" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.2"/>
+<text x="905" y="144" font-size="13" fill="#2B6CB0" font-weight="bold" text-anchor="start">schedds</text>
+<text x="905" y="161" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">submit04 (paus)</text>
+<text x="905" y="175" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">submit06 (cmsprod)</text>
+<rect x="895" y="235" width="240" height="90" rx="7" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.2"/>
+<text x="905" y="254" font-size="13" fill="#2B6CB0" font-weight="bold" text-anchor="start">worker node</text>
+<text x="905" y="271" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">releaseKraken.sh:</text>
+<text x="905" y="285" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">input via xrootd (AAA),</text>
+<text x="905" y="299" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start">cmsDriver + cmsRun, upload</text>
+<rect x="30" y="410" width="270" height="180" rx="12" fill="#E7F4EC" stroke="#2E7D5B" stroke-width="1.4"/>
+<text x="44" y="434" font-size="14.5" fill="#2E7D5B" font-weight="bold" text-anchor="start">Bambu MySQL</text>
+<text x="44" y="458" font-size="12" fill="#2A3A4A" font-weight="normal" text-anchor="start">Datasets, Lfns  (inputs)</text>
+<text x="44" y="482" font-size="12" fill="#2A3A4A" font-weight="normal" text-anchor="start">Requests  (cfg, ver, py)</text>
+<text x="44" y="506" font-size="12" fill="#2A3A4A" font-weight="normal" text-anchor="start">Files  (outputs done)</text>
+<text x="44" y="530" font-size="12" fill="#2A3A4A" font-weight="normal" text-anchor="start">JobAttempts, JobRates</text>
+<rect x="340" y="410" width="230" height="180" rx="12" fill="#E7F4EC" stroke="#2E7D5B" stroke-width="1.4"/>
+<text x="354" y="434" font-size="14.5" fill="#2E7D5B" font-weight="bold" text-anchor="start">Results</text>
+<text x="354" y="458" font-size="12" fill="#2E7D5B" font-weight="bold" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">catalog/t2mit/</text>
+<text x="354" y="474" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">&lt;cfg&gt;/&lt;ver&gt;/&lt;dataset&gt;/</text>
+<text x="354" y="506" font-size="12" fill="#2E7D5B" font-weight="bold" text-anchor="start">web dashboard</text>
+<text x="354" y="522" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">public_html/Kraken/agents</text>
+<rect x="610" y="410" width="190" height="180" rx="12" fill="#E4F3F5" stroke="#1F7A8C" stroke-width="1.4"/>
+<text x="624" y="434" font-size="14.5" fill="#1F7A8C" font-weight="bold" text-anchor="start">FiBS checkFile</text>
+<text x="624" y="458" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">20 engines</text>
+<text x="624" y="478" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">per file, after 30 min:</text>
+<text x="624" y="498" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">_copy → _tmp,</text>
+<text x="624" y="518" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">count events vs. Lfns,</text>
+<text x="624" y="538" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">Files row, move to final</text>
+<rect x="880" y="410" width="270" height="180" rx="12" fill="#F1EAFA" stroke="#7A4FB0" stroke-width="1.4"/>
+<text x="894" y="434" font-size="14.5" fill="#7A4FB0" font-weight="bold" text-anchor="start">Tier-2 storage</text>
+<text x="894" y="458" font-size="11.5" fill="#7A4FB0" font-weight="bold" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">/store/user/paus/</text>
+<text x="894" y="474" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace"> &lt;cfg&gt;/&lt;ver&gt;/&lt;dataset&gt;/</text>
+<text x="894" y="496" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">  tmp_0_&lt;tag&gt;/</text>
+<text x="894" y="512" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">    &lt;GPACK&gt;_copy.root</text>
+<text x="894" y="528" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">    &lt;GPACK&gt;_tmp.root</text>
+<text x="894" y="550" font-size="11" fill="#2A3A4A" font-weight="normal" text-anchor="start" font-family="'Kraken Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace">  &lt;GPACK&gt;.root   final</text>
+<path d="M300,215 L340,215" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<text x="320" y="207" font-size="10.5" fill="#5A6A7A" font-weight="normal" text-anchor="middle">cycle</text>
+<path d="M165,340 L165,410" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="184" cy="376" r="9" fill="#0B1B2B"/>
+<text x="184" y="380" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="197" y="380.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">addRequest.py</text>
+<path d="M785,151 L895,151" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="819.715" cy="137" r="9" fill="#0B1B2B"/>
+<text x="819.715" y="141" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="832.715" y="141.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">submit</text>
+<text x="840" y="168" font-size="10.5" fill="#5A6A7A" font-weight="normal" text-anchor="middle">ssh, tarball</text>
+<path d="M1015,187 L1015,235" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="1034" cy="211" r="9" fill="#0B1B2B"/>
+<text x="1034" y="215" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="1047" y="215.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">run</text>
+<path d="M785,221 L850,221 L850,172 L895,172" fill="none" stroke="#C0392B" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ahr)"/>
+<circle cx="801" cy="240" r="9" fill="#C0392B"/>
+<text x="801" y="244" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="814" y="244.0" font-size="11.5" fill="#C0392B" font-weight="bold" text-anchor="start">held</text>
+<path d="M895,183 L870,183 L870,291 L785,291" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="792" y="283" font-size="10.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">queue, history</text>
+<path d="M1015,325 L1015,410" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="1034" cy="368" r="9" fill="#0B1B2B"/>
+<text x="1034" y="372" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="1047" y="372.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">xrdcp _copy</text>
+<path d="M880,500 L800,500" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<circle cx="838.0" cy="486" r="9" fill="#0B1B2B"/>
+<text x="838.0" y="490" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="851.0" y="490.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start"></text>
+<path d="M610,560 L585,560 L585,612 L165,612 L165,590" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<text x="380" y="606" font-size="11" fill="#5A6A7A" font-weight="normal" text-anchor="middle">⑤ Files row</text>
+<path d="M705,340 L705,410" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="722" cy="376" r="9" fill="#0B1B2B"/>
+<text x="722" y="380" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="735" y="380.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">tmp files</text>
+<path d="M300,500 L340,500" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="318.0" cy="486" r="9" fill="#0B1B2B"/>
+<text x="318.0" y="490" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="331.0" y="490.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start"></text>
+<path d="M455,340 L455,410" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="472" cy="376" r="9" fill="#0B1B2B"/>
+<text x="472" y="380" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">8</text>
+<text x="485" y="380.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">status, web</text>
+<text x="40" y="640" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">① add a request</text>
+<text x="325" y="640" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">② reviewd submits missing units</text>
+<text x="610" y="640" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">③ HTCondor runs releaseKraken.sh</text>
+<text x="895" y="640" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">④ the job uploads its output</text>
+<text x="40" y="660" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">⑤ checkFile verifies and catalogs it</text>
+<text x="325" y="660" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">⑥ catalogd queues files, writes catalogs</text>
+<text x="610" y="660" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">⑦ cleanupd handles held jobs</text>
+<text x="895" y="660" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">⑧ dashboardd publishes the status</text>
+</svg>

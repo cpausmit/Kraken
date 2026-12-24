@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" width="1180" height="660" font-family="'Kraken Play', Play, 'Liberation Sans', Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Kraken: life of one work unit</title><desc id="d">State diagram of one Kraken work unit (one input file producing one output file): missing, queued, running, held, uploaded as _copy, uploaded as _tmp, rejected, done and cataloged, with the agent or program that moves it between states.</desc>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2A3A4A"/></marker>
+<marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0392B"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="1179" height="659" rx="10" fill="#FFFFFF" stroke="#E3CFCF"/>
+<text x="40" y="44" font-size="22" fill="#0B1B2B" font-weight="bold" text-anchor="start">Life of one work unit</text>
+<text x="40" y="66" font-size="12.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">one input file (LFN) of a request → one output file.  States are colored by where they live; the numbers are the steps of the architecture picture.</text>
+<rect x="40" y="240" width="200" height="74" rx="9" fill="#E7F4EC" stroke="#2E7D5B" stroke-width="1.6"/>
+<text x="52" y="262" font-size="15" fill="#2E7D5B" font-weight="bold" text-anchor="start">Request</text>
+<text x="52" y="280.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">Requests row + input LFNs</text>
+<text x="52" y="295.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">(Lfns) in the Bambu DB</text>
+<rect x="340" y="240" width="200" height="74" rx="9" fill="#F0F2F4" stroke="#5A6A7A" stroke-width="1.6"/>
+<text x="352" y="262" font-size="15" fill="#5A6A7A" font-weight="bold" text-anchor="start">Missing</text>
+<text x="352" y="280.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">no job in the queue and</text>
+<text x="352" y="295.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">no output on storage</text>
+<rect x="640" y="240" width="200" height="74" rx="9" fill="#E6EFFA" stroke="#2B6CB0" stroke-width="1.6"/>
+<path d="M641,249 a8,8 0 0 1 8,-8 h2 v72 h-2 a8,8 0 0 1 -8,-8 z" fill="#0B1B2B"/>
+<rect x="641" y="241" width="7" height="72" rx="0" fill="#0B1B2B"/>
+<text x="658" y="262" font-size="15" fill="#2B6CB0" font-weight="bold" text-anchor="start">Queued</text>
+<text x="658" y="280.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">idle in HTCondor</text>
+<text x="658" y="295.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">(schedd submit04/06)</text>
+<rect x="940" y="240" width="200" height="74" rx="9" fill="#E6EFFA" stroke="#2B6CB0" stroke-width="1.6"/>
+<path d="M941,249 a8,8 0 0 1 8,-8 h2 v72 h-2 a8,8 0 0 1 -8,-8 z" fill="#0B1B2B"/>
+<rect x="941" y="241" width="7" height="72" rx="0" fill="#0B1B2B"/>
+<text x="958" y="262" font-size="15" fill="#2B6CB0" font-weight="bold" text-anchor="start">Running</text>
+<text x="958" y="280.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">releaseKraken.sh on a worker</text>
+<text x="958" y="295.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">download, cmsDriver, cmsRun</text>
+<rect x="640" y="100" width="200" height="74" rx="9" fill="#FBEAE8" stroke="#C0392B" stroke-width="1.6"/>
+<text x="652" y="122" font-size="15" fill="#C0392B" font-weight="bold" text-anchor="start">Held</text>
+<text x="652" y="140.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">job failed: exit code ≠ 0</text>
+<text x="652" y="155.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">or no output; logs on schedd</text>
+<rect x="940" y="390" width="200" height="74" rx="9" fill="#F1EAFA" stroke="#7A4FB0" stroke-width="1.6"/>
+<path d="M941,399 a8,8 0 0 1 8,-8 h2 v72 h-2 a8,8 0 0 1 -8,-8 z" fill="#0B1B2B"/>
+<rect x="941" y="391" width="7" height="72" rx="0" fill="#0B1B2B"/>
+<text x="958" y="412" font-size="15" fill="#7A4FB0" font-weight="bold" text-anchor="start">Uploaded _copy</text>
+<text x="958" y="430.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">…/&lt;dataset&gt;/tmp_0_&lt;tag&gt;/</text>
+<text x="958" y="445.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">&lt;GPACK&gt;_copy.root</text>
+<rect x="940" y="540" width="200" height="74" rx="9" fill="#F1EAFA" stroke="#7A4FB0" stroke-width="1.6"/>
+<path d="M941,549 a8,8 0 0 1 8,-8 h2 v72 h-2 a8,8 0 0 1 -8,-8 z" fill="#0B1B2B"/>
+<rect x="941" y="541" width="7" height="72" rx="0" fill="#0B1B2B"/>
+<text x="958" y="562" font-size="15" fill="#7A4FB0" font-weight="bold" text-anchor="start">Uploaded _tmp</text>
+<text x="958" y="580.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">&lt;GPACK&gt;_tmp.root, waiting</text>
+<text x="958" y="595.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">in the checkFile queue</text>
+<rect x="640" y="390" width="200" height="74" rx="9" fill="#FBEAE8" stroke="#C0392B" stroke-width="1.6"/>
+<text x="652" y="412" font-size="15" fill="#C0392B" font-weight="bold" text-anchor="start">Rejected</text>
+<text x="652" y="430.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">event count ≠ input:</text>
+<text x="652" y="445.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">file deleted</text>
+<rect x="640" y="540" width="200" height="74" rx="9" fill="#E7F4EC" stroke="#2E7D5B" stroke-width="1.6"/>
+<path d="M641,549 a8,8 0 0 1 8,-8 h2 v72 h-2 a8,8 0 0 1 -8,-8 z" fill="#0B1B2B"/>
+<rect x="641" y="541" width="7" height="72" rx="0" fill="#0B1B2B"/>
+<text x="658" y="562" font-size="15" fill="#2E7D5B" font-weight="bold" text-anchor="start">Done</text>
+<text x="658" y="580.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">…/&lt;dataset&gt;/&lt;GPACK&gt;.root</text>
+<text x="658" y="595.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">+ Files row in Bambu</text>
+<rect x="340" y="540" width="200" height="74" rx="9" fill="#E7F4EC" stroke="#2E7D5B" stroke-width="1.6"/>
+<text x="352" y="562" font-size="15" fill="#2E7D5B" font-weight="bold" text-anchor="start">Cataloged</text>
+<text x="352" y="580.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">catalog/t2mit/&lt;cfg&gt;/&lt;ver&gt;/</text>
+<text x="352" y="595.0" font-size="11.5" fill="#5A6A7A" font-weight="normal" text-anchor="start">&lt;dataset&gt;/Files</text>
+<path d="M240,277.0 L340,277.0" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="278.8575" cy="261.0" r="9" fill="#0B1B2B"/>
+<text x="278.8575" y="265.0" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="291.8575" y="265.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">add</text>
+<path d="M540,277.0 L640,277.0" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="566.6675" cy="261.0" r="9" fill="#0B1B2B"/>
+<text x="566.6675" y="265.0" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="579.6675" y="265.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">reviewd</text>
+<text x="590" y="297.0" font-size="11" fill="#5A6A7A" font-weight="normal" text-anchor="middle">submit</text>
+<path d="M840,266.0 L940,266.0" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="872.7625" cy="250.0" r="9" fill="#0B1B2B"/>
+<text x="872.7625" y="254.0" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="885.7625" y="254.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">start</text>
+<path d="M940,290.0 L840,290.0" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="890" y="309.0" font-size="11" fill="#5A6A7A" font-weight="normal" text-anchor="middle">evicted</text>
+<path d="M980,240 L980,137.0 L840,137.0" fill="none" stroke="#C0392B" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ahr)"/>
+<circle cx="999" cy="200" r="9" fill="#C0392B"/>
+<text x="999" y="204" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="1012" y="204.0" font-size="11.5" fill="#C0392B" font-weight="bold" text-anchor="start">job fails</text>
+<path d="M640,137.0 L440.0,137.0 L440.0,240" fill="none" stroke="#C0392B" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ahr)"/>
+<circle cx="459.0" cy="105.0" r="9" fill="#C0392B"/>
+<text x="459.0" y="109.0" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="472.0" y="109.0" font-size="11.5" fill="#C0392B" font-weight="bold" text-anchor="start">cleanupd: save logs,</text>
+<text x="472.0" y="123.5" font-size="11.5" fill="#C0392B" font-weight="normal" text-anchor="start">count failure, condor_rm</text>
+<path d="M1040.0,314 L1040.0,390" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="939.765" cy="340" r="9" fill="#0B1B2B"/>
+<text x="939.765" y="344" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="952.765" y="344.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">job uploads</text>
+<text x="952.765" y="358.5" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">xrdcp → _copy</text>
+<path d="M1040.0,464 L1040.0,540" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="921.48" cy="490" r="9" fill="#0B1B2B"/>
+<text x="921.48" y="494" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="934.48" y="494.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">rename</text>
+<text x="934.48" y="508.5" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">job or checkFile</text>
+<path d="M940,577.0 L840,577.0" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="860.5725" cy="561.0" r="9" fill="#0B1B2B"/>
+<text x="860.5725" y="565.0" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="873.5725" y="565.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">checkFile</text>
+<text x="890" y="597.0" font-size="11" fill="#5A6A7A" font-weight="normal" text-anchor="middle">events = input</text>
+<path d="M940,554 L890,554 L890,427.0 L840,427.0" fill="none" stroke="#C0392B" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ahr)"/>
+<circle cx="783.67" cy="490" r="9" fill="#C0392B"/>
+<text x="783.67" y="494" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="796.67" y="494.0" font-size="11.5" fill="#C0392B" font-weight="bold" text-anchor="start">events ≠ input</text>
+<path d="M640,427.0 L440.0,427.0 L440.0,314" fill="none" stroke="#C0392B" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ahr)"/>
+<text x="450.0" y="419.0" font-size="11" fill="#C0392B" font-weight="normal" text-anchor="start">next reviewd pass</text>
+<path d="M640,577.0 L540,577.0" fill="none" stroke="#2A3A4A" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="563.62" cy="561.0" r="9" fill="#0B1B2B"/>
+<text x="563.62" y="565.0" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="576.62" y="565.0" font-size="11.5" fill="#2A3A4A" font-weight="bold" text-anchor="start">catalogd</text>
+<rect x="40" y="390" width="240" height="224" rx="9" fill="#FFFFFF" stroke="#D8DEE4"/>
+<text x="52" y="412" font-size="13" fill="#0B1B2B" font-weight="bold" text-anchor="start">Legend</text>
+<rect x="52" y="419" width="22" height="14" rx="3" fill="#E7F4EC" stroke="#2E7D5B" stroke-width="1.4"/>
+<text x="82" y="430" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">Bambu database, catalog</text>
+<rect x="52" y="440" width="22" height="14" rx="3" fill="#E6EFFA" stroke="#2B6CB0" stroke-width="1.4"/>
+<text x="82" y="451" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">HTCondor</text>
+<rect x="52" y="461" width="22" height="14" rx="3" fill="#F1EAFA" stroke="#7A4FB0" stroke-width="1.4"/>
+<text x="82" y="472" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">Tier-2 storage</text>
+<rect x="52" y="482" width="22" height="14" rx="3" fill="#FBEAE8" stroke="#C0392B" stroke-width="1.4"/>
+<text x="82" y="493" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">failure</text>
+<rect x="52" y="503" width="22" height="14" rx="3" fill="#F0F2F4" stroke="#5A6A7A" stroke-width="1.4"/>
+<text x="82" y="514" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">computed by reviewd</text>
+<rect x="52" y="524" width="22" height="14" rx="3" fill="#FFFFFF" stroke="#5A6A7A"/>
+<rect x="52" y="524" width="6" height="14" fill="#0B1B2B"/>
+<text x="82" y="535" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">reviewd counts the unit</text>
+<text x="82" y="549" font-size="11.5" fill="#2A3A4A" font-weight="normal" text-anchor="start">as present: not resubmitted</text>
+<text x="52" y="573" font-size="11" fill="#5A6A7A" font-weight="normal" text-anchor="start" font-style="italic">dashed: no action, a consequence</text>
+</svg>
