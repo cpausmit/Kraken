@@ -5,10 +5,30 @@
 <link rel="shortcut icon" type="image/x-icon" href="kraken.png?v=2" />
 <!-- bump ?v= on every style.css/dashboard.js change -- Apache sends no Cache-Control here,
      so an unversioned href can stick in a browser's cache long after the file is updated -->
-<link rel="stylesheet" href="style.css?v=8" />
+<link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
-<hr>
+<div class="top">
+<header class="hero">
+<div class="hero-inner">
+<div class="hero-text">
+<p class="hero-eyebrow">CMS data processing framework</p>
+<p class="hero-title"><a href="index.html">Kraken</a></p>
+<p class="hero-sub">HTCondor processing of CMS data, MC and local samples</p>
+</div>
+<img class="hero-art2" src="kraken-art2.svg?v=1" alt="">
+</div>
+</header>
+<nav class="agentbar" aria-label="Agents">
+<span class="agentbar-label">Agents</span>
+<a class="agent-btn" href="detail.html?agent=catalogd" title="catalog creation log"><span>catalogd</span></a>
+<a class="agent-btn" href="detail.html?agent=cleanupd" title="cleanup logs"><span>cleanupd</span></a>
+<a class="agent-btn" href="detail.html?agent=monitord" title="monitor for cataloging"><span>monitord</span></a>
+<a class="agent-btn" href="detail.html?agent=reviewd" title="request review logs"><span>reviewd</span></a>
+<a class="copyright" href="http://web.mit.edu/physics/people/faculty/paus_christoph.html" title="Christoph Paus">&copy; CP</a>
+</nav>
+</div>
+
 <div class="crumb"><a href="index.html">&larr; overview</a></div>
 <div id="content">Loading...</div>
 
@@ -18,6 +38,6 @@
 -- <a href="http://web.mit.edu/physics/people/faculty/paus_christoph.html">Christoph Paus</a>
 </p>
 
-<script src="dashboard.js?v=6" defer></script>
+<script src="dashboard.js?v=7" defer></script>
 </body>
 </html>

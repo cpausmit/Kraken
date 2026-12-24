@@ -300,6 +300,19 @@
     }
   }
 
+  // detail.html?agent=NAME: mark that agent's button in the agent bar
+  function markCurrentAgent() {
+    var agent = new URLSearchParams(window.location.search).get('agent');
+    var btns = document.querySelectorAll('.agentbar a.agent-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var name = new URLSearchParams(btns[i].search).get('agent');
+      if (agent && name === agent) {
+        btns[i].classList.add('current');
+        btns[i].setAttribute('aria-current', 'page');
+      }
+    }
+  }
+
   function refresh() {
     fetch('status.json', { cache: 'no-store' }).then(function (r) {
       return r.json();
@@ -312,6 +325,7 @@
     });
   }
 
+  markCurrentAgent();
   refresh();
   setInterval(refresh, POLL_MS);
 })();

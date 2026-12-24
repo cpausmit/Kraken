@@ -35,6 +35,7 @@ echo " Copy images from $KRAKEN_BASE"
 cp $KRAKEN_BASE/agents/dashboard/images/{Kraken,agent}*jpg \
    $KRAKEN_BASE/agents/dashboard/images/kraken.png \
    $KRAKEN_BASE/agents/dashboard/images/kraken-art.svg \
+   $KRAKEN_BASE/agents/dashboard/images/kraken-art2.svg \
    $KRAKEN_AGENTS_LOG
 
 # static dashboard assets (HTML/CSS/JS) -- these are never regenerated per-cycle, only status.json is
