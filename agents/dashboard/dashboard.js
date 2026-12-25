@@ -153,8 +153,16 @@
     }).join(', ');
     var cat = (v.catalog_lag_s !== null && v.catalog_lag_s !== undefined) ?
               'catalog ' + esc(fmtAge(v.catalog_lag_s)) : '';
+    // raw files as short links: status, incomplete, queue (+ the py when there are several)
+    var several = Object.keys(v.pys).length > 1;
+    var raw = v.status_files.concat(v.incomplete_files, v.queue_file).map(function (f) {
+      var label = f.replace(/\.html$/, '');
+      label = several ? label.replace('-', ' ') : label.replace(/-.*$/, '');
+      return '<a href="reviewd/' + config + '/' + version + '/' + f + '" title="' + esc(f) + '">' +
+             esc(label) + '</a>';
+    }).join(' ');
     html += statusLine(tree, badge(v.health) + catalogBadge(v),
-                       countItems(v).concat([pys ? 'py ' + pys : '', cat]));
+                       countItems(v).concat([pys ? 'py ' + pys : '', cat, raw]));
     html += plotsDiv('reviewd/' + config + '/' + version + '/', v.plots);
 
     html += renderActions(v);
@@ -172,13 +180,6 @@
         '<td>' + s.n_running + '</td><td>' + s.n_held + '</td></tr>';
     });
     html += '</table>';
-
-    html += '<h2>Raw logs</h2><ul>';
-    v.status_files.concat(v.incomplete_files, v.queue_file).forEach(function (f) {
-      var url = 'reviewd/' + config + '/' + version + '/' + f;
-      html += '<li><a href="' + url + '">' + esc(f) + '</a></li>';
-    });
-    html += '</ul>';
 
     return html;
   }
