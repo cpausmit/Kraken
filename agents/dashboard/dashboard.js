@@ -253,17 +253,35 @@
     });
   }
 
+  // what each agent does and how often (agents/*-Template, cycle seconds from setup.sh)
+  var AGENTS = {
+    catalogd: ['checkFile queue, catalogs and status pages', 'every 5 min'],
+    cleanupd: ['held jobs: save logs, count failures, condor_rm', 'every 5 min'],
+    monitord: ['cataloging activity plots', 'every 5 min'],
+    reviewd:  ['find missing units and submit them', 'every hour']
+  };
+
+  // log file label: the current log, or the start time of an older one (<agent>-<epoch>.log)
+  function logLabel(name, l) {
+    var m = l.match(/-(\d{9,})\.log$/);
+    if (!m) return l === name + '.log' ? 'current' : l;
+    var d = new Date(Number(m[1]) * 1000);
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    return two(d.getMonth() + 1) + '/' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
+  }
+
   function renderAgent(tree, name) {
     var a = tree.agents[name];
     if (!a) return '<p>Unknown agent: ' + esc(name) + '</p>';
+    var info = AGENTS[name] || ['', ''];
 
-    var html = statusLine(tree, '', ['<b>' + esc(name) + '</b>']);
+    var html = '<h1 class="pagetitle">' + esc(name) +
+               (info[0] ? ' <span class="dataset">' + esc(info[0]) + '</span>' : '') + '</h1>';
+    var logs = a.logs.map(function (l) {
+      return '<a href="' + name + '/' + l + '" title="' + esc(l) + '">' + esc(logLabel(name, l)) + '</a>';
+    }).join(' ');
+    html += statusLine(tree, '', [esc(info[1]), logs ? 'logs ' + logs : '']);
     html += plotsDiv(name + '/', a.plots);
-    html += '<h2>Logfiles</h2><ul>';
-    a.logs.forEach(function (l) {
-      html += '<li><a href="' + name + '/' + l + '">' + esc(l) + '</a></li>';
-    });
-    html += '</ul>';
 
     return html;
   }
