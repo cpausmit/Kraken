@@ -7,7 +7,7 @@
 #---------------------------------------------------------------------------------------------------
 import sys,os,subprocess,getopt,time
 import MySQLdb
-import removeJobs                                 # bin/removeJobs.py (same directory)
+import submitters
 
 BASE = os.getenv('KRAKEN_SE_BASE')
 BASE_LOGS = os.getenv('KRAKEN_AGENTS_LOG')
@@ -171,13 +171,13 @@ def remove(dataset,config,version,dbs,exe):
             os.system(cmd)
     
 def removeCondorJobs(config,version,process,setup,tier,py,exe,debug):
-    # Remove the condor jobs of this dataset for all submitting accounts (cmsprod and
-    # $KRAKEN_REMOTE_USER), see removeJobs.py; without exe only the jobs found are shown
+    # Remove the condor jobs of this dataset for all submitting accounts ($KRAKEN_SUBMITTERS),
+    # see python/submitters.py; without exe only the jobs found are shown
 
     dataset = process + '+' + setup + '+' + tier
     print(' job: removeJobs.py --config=%s --version=%s --dataset=%s --py=%s%s'%\
           (config,version,dataset,py,' --exec' if exe else ''))
-    n = removeJobs.removeJobs(config,version,dataset,py,exe=exe)
+    n = submitters.removeJobs(config,version,dataset,py,exe=exe)
     if n < 0:
         print(' ERROR - job removal failed, stop before deleting any data.')
         sys.exit(1)
@@ -306,7 +306,7 @@ def removeDataset(process,setup,tier,datasetId,requestId,config,version,py,exe):
 
     # delete the job logs and job reports in all submitting accounts
     print(' job logs and reports:')
-    if not removeJobs.removeAccountFiles(config,version,dataset,exe):
+    if not submitters.removeAccountFiles(config,version,dataset,exe):
         print(' ERROR - job logs and reports not (fully) removed.')
 
     return

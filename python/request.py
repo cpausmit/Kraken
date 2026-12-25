@@ -36,7 +36,11 @@ class Request:
 
         self.establishState()
 
-        # settle the owner of this request
+        # settle the owner of this request: the account that has jobs of it queued, otherwise (or
+        # when that account is not one of the configured submitters) a random one
+        if self.owner and self.owner not in schedulers:
+            print(f" WARNING - queued jobs owned by {self.owner}, not a configured submitter")
+            self.owner = None
         if not self.owner:
             # get random sheduler
             self.owner = random.choice(list(schedulers.keys()))

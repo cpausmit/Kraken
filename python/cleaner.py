@@ -5,6 +5,7 @@
 #---------------------------------------------------------------------------------------------------
 import os,sys,re,string,socket
 import rex
+import submitters
 from task import Task
 
 DEBUG = 0
@@ -47,6 +48,9 @@ class Cleaner:
         self.logSaveScript = ''
 
         self.rex = rex.Rex(self.task.scheduler.host,self.task.scheduler.user)
+        # jobs of a dataset can be in any submitting account (the owner is chosen per review
+        # cycle), so the job logs, reports and queue entries are cleaned in all of them
+        self.accounts = [ (user,host,rex.Rex(host,user)) for (user,host) in submitters.submitters() ]
 
     #-----------------------------------------------------------------------------------------------
     # kill all queued jobs (running, idle, held etc.)
@@ -147,7 +151,10 @@ class Cleaner:
             # we will make a lot of reference to the ID
             id = file.replace('.root','')
 
-            cmd = 'rm -f %s/*/%s/%s/%s/*%s*\n'%(self.activity,cfg,vers,dset,id)
+            # only the logs: the job report in <activity>/data/.../<id>.empty is what checkFile
+            # reads to accept an output short by the events the job skipped (TryToContinue), so
+            # it has to stay until the file is cataloged (it goes with the completed jobs above)
+            cmd = 'rm -f %s/logs/%s/%s/%s/*%s*\n'%(self.activity,cfg,vers,dset,id)
             self.logRemoveScript += cmd
 
             cmd = 'rm -f %s/%s/%s/%s/*%s*\n'%(local,cfg,vers,dset,id)
@@ -157,14 +164,17 @@ class Cleaner:
             # we will make a lot of reference to the ID
             id = file.replace('.root','')
 
-            cmd = 'rm -f %s/*/%s/%s/%s/*%s*\n'%(self.activity,cfg,vers,dset,id)
+            # only the logs: a job can finish (and return its report) after the state was taken
+            cmd = 'rm -f %s/logs/%s/%s/%s/*%s*\n'%(self.activity,cfg,vers,dset,id)
             self.logRemoveScript += cmd
 
             cmd = 'rm -f %s/%s/%s/%s/*%s*\n'%(local,cfg,vers,dset,id)
             self.webRemoveScript += cmd
 
         print(' -- LogRemoval')
-        (irc,rc,out,err) = self.rex.executeLongAction(self.logRemoveScript)
+        if self.logRemoveScript != '':
+            for (user,host,urex) in self.accounts:
+                (irc,rc,out,err) = urex.executeLongAction(self.logRemoveScript)
         print(' -- WebRemoval')
         (rc,out,err) = self.rex.executeLocalLongAction(self.webRemoveScript)
 
@@ -182,21 +192,22 @@ class Cleaner:
         else:
             return
 
-        cmd = "rm -rf " + self.task.logs
-        if DEBUG > 0:
-            print("   CMD: %s"%(cmd))
-        
-        if self.task.scheduler.isLocal():
-            (rc,out,err) = self.rex.executeLocalAction(cmd)
-        else:
-            (irc,rc,out,err) = self.rex.executeAction(cmd)
-            if DEBUG > 0 and (irc != 0 or rc != 0):
-                print(' IRC: %d'%(irc))
-            
-        if DEBUG > 0 and (irc != 0 or rc != 0):
-            print(' RC: %d'%(rc))
-            print(' ERR:\n%s'%(err))
-            print(' OUT:\n%s'%(out))
+        cfg = self.task.request.config
+        vers = self.task.request.version
+        dset = self.task.request.sample.dataset
+        if not submitters.safeName(cfg,vers,dset):
+            return
+        for (user,host,urex) in self.accounts:
+            home = submitters.home(user,host)
+            if home is None:
+                continue
+            cmd = "rm -rf '%s/%s/logs/%s/%s/%s'"%(home,self.activity,cfg,vers,dset)
+            if DEBUG > 0:
+                print("   CMD (%s): %s"%(user,cmd))
+            (rc,out,err) = submitters.execute(user,host,cmd)
+            if DEBUG > 0 and rc != 0:
+                print(' RC: %d'%(rc))
+                print(' ERR:\n%s'%(err))
 
         return
 
@@ -235,57 +246,26 @@ class Cleaner:
         return
 
     #-----------------------------------------------------------------------------------------------
-    # remove all jobs from the queue ( WARNING -- this will not work for different accounts .... )
+    # remove all jobs of this task from the queue, in every submitting account
     #-----------------------------------------------------------------------------------------------
     def removeAllJobs(self):
 
-        base = self.task.scheduler.base + "/%s/data"%self.activity
-        iwd = base + "/%s/%s/%s"%\
-            (self.task.request.config,self.task.request.version,self.task.request.sample.dataset)
-        cmd = f'condor_rm -constraint "Iwd==\\\"{iwd}\\\""'
-        irc = 0
-        rc = 0
-
-        print(' - remove all jobs: %s'%(cmd))
-        if not self.task.scheduler.isLocal():
-            (irc,rc,out,err) = self.rex.executeAction(cmd)
-            if DEBUG > 0 and (irc != 0 or rc != 0):
-                print(' IRC: %d'%(irc))
-        else:
-            (rc,out,err) = self.rex.executeLocalAction(cmd)
-            
-        if DEBUG > 0 and (irc != 0 or rc != 0):
-            print(' RC: %d'%(rc))
-            print(' ERR:\n%s'%(err))
-            print(' OUT:\n%s'%(out))
+        req = self.task.request
+        print(' - remove all jobs: %s/%s %s (%s)'%(req.config,req.version,req.sample.dataset,req.py))
+        submitters.removeJobs(req.config,req.version,req.sample.dataset,req.py,exe=True,quiet=True)
 
         return
     
     #-----------------------------------------------------------------------------------------------
-    # remove held jobs from the queue ( WARNING -- this will not work for different accounts .... )
+    # remove held jobs of this task from the queue, in every submitting account
     #-----------------------------------------------------------------------------------------------
     def removeHeldJobs(self):
 
-        base = self.task.scheduler.base + "/%s/data"%self.activity
-        iwd = base + "/%s/%s/%s"%\
-            (self.task.request.config,self.task.request.version,self.task.request.sample.dataset)
-        cmd = f'condor_rm -constraint "JobStatus==5 && Iwd==\\\"{iwd}\\\""'
-        irc = 0
-        rc = 0
-
-        if len(self.task.request.sample.heldJobs) > 0:
-            print(' - remove held jobs (n=%d): %s'%(len(self.task.request.sample.heldJobs),cmd))
-            if not self.task.scheduler.isLocal():
-                (irc,rc,out,err) = self.rex.executeAction(cmd)
-                if DEBUG > 0 and (irc != 0 or rc != 0):
-                    print(' IRC: %d'%(irc))
-            else:
-                (rc,out,err) = self.rex.executeLocalAction(cmd)
-                
-            if DEBUG > 0 and (irc != 0 or rc != 0):
-                print(' RC: %d'%(rc))
-                print(' ERR:\n%s'%(err))
-                print(' OUT:\n%s'%(out))
+        req = self.task.request
+        if len(req.sample.heldJobs) > 0:
+            print(' - remove held jobs (n=%d)'%(len(req.sample.heldJobs)))
+            submitters.removeJobs(req.config,req.version,req.sample.dataset,req.py,status='held',
+                                  exe=True,quiet=True)
         else:
             print(' - no held jobs to remove')
 
@@ -318,8 +298,9 @@ class Cleaner:
             print(' Mkdir: %s'%(cmd))
         (rc,out,err) = self.rex.executeLocalAction(cmd)
 
-        # construct the script to make the tar ball
-        self.logSaveScript += 'cd %s/logs/%s/%s/%s \n pwd \n tar --ignore-failed-read --create --gzip --file %s-%s-%s.tgz'\
+        # construct the script to make the tar ball (in an account without logs of this dataset
+        # there is nothing to do)
+        self.logSaveScript += 'cd %s/logs/%s/%s/%s || exit 0 \n pwd \n tar --ignore-failed-read --create --gzip --file %s-%s-%s.tgz'\
             %(self.activity,cfg,vers,dset,cfg,vers,dset)
 
         # find out whether we have held jobs == failures
@@ -337,38 +318,44 @@ class Cleaner:
                 print(' INFO - no failed jobs found.')
             return
 
-        # log saver script
-        (irc,rc,out,err) = self.rex.executeLongAction(self.logSaveScript)
-        if DEBUG>0:
-            print(" CMD: %s\n IRC: %s RC: %s\n OUT: \n%s\n ERR: \n%s"%\
-                  (self.logSaveScript,irc,rc,out,err))
+        # the logs of the failed jobs can be in any submitting account
+        tgz = '%s-%s-%s.tgz'%(cfg,vers,dset)
+        for (user,host,urex) in self.accounts:
 
-        # pull the tar ball over
-        cmd = 'scp ' + self.task.scheduler.user + '@' + self.task.scheduler.host \
-            + ':%s/logs/%s/%s/%s/%s-%s-%s.tgz'%(self.activity,cfg,vers,dset,cfg,vers,dset) \
-            + ' %s/%s/%s/%s/'%(local,cfg,vers,dset)
-        if DEBUG>0:
-            print(' Get tar: %s'%(cmd))
-        (rc,out,err) = self.rex.executeLocalAction(cmd)
+            # log saver script
+            (irc,rc,out,err) = urex.executeLongAction(self.logSaveScript)
+            if DEBUG>0:
+                print(" CMD (%s): %s\n IRC: %s RC: %s\n OUT: \n%s\n ERR: \n%s"%\
+                      (user,self.logSaveScript,irc,rc,out,err))
 
-        cmd = 'cd %s/%s/%s/%s/\n'%(local,cfg,vers,dset) \
-            + 'tar fvzx %s-%s-%s.tgz\n'%(cfg,vers,dset) \
-            + 'chmod a+r *'
-        if DEBUG>0:
-            print(' Untar: %s'%(cmd))
-        (rc,out,err) = self.rex.executeLocalAction(cmd)
+            # pull the tar ball over
+            cmd = 'scp -q ' + user + '@' + host \
+                + ':%s/logs/%s/%s/%s/%s'%(self.activity,cfg,vers,dset,tgz) \
+                + ' %s/%s/%s/%s/'%(local,cfg,vers,dset)
+            if DEBUG>0:
+                print(' Get tar: %s'%(cmd))
+            (rc,out,err) = self.rex.executeLocalAction(cmd)
+            if rc != 0:                        # no logs of this dataset in this account
+                continue
 
-        cmd = 'rm -f %s/%s/%s/%s/%s-%s-%s.tgz'%(local,cfg,vers,dset,cfg,vers,dset) 
-        if DEBUG>0:
-            print(' Remove local tar: %s'%(cmd))
-        (rc,out,err) = self.rex.executeLocalAction(cmd)
-        
-        cmd = 'rm -f %s/logs/%s/%s/%s/%s-%s-%s.tgz %s-%s-%s.tgz'%(self.activity,cfg,vers,dset,cfg,vers,dset,cfg,vers,dset)
-        if DEBUG>0:
-            print(' Remove remote tar: %s'%(cmd))
-        (irc,rc,out,err) = self.rex.executeAction(cmd)
-        if DEBUG>0:
-            print(" CMD: %s\n IRC: %s RC: %s\n OUT: \n%s\n ERR: \n%s"%\
-                  (cmd,irc,rc,out,err))
+            cmd = 'cd %s/%s/%s/%s/\n'%(local,cfg,vers,dset) \
+                + 'tar --keep-newer-files -xvzf %s\n'%(tgz) \
+                + 'chmod a+r *'
+            if DEBUG>0:
+                print(' Untar: %s'%(cmd))
+            (rc,out,err) = self.rex.executeLocalAction(cmd)
+
+            cmd = 'rm -f %s/%s/%s/%s/%s'%(local,cfg,vers,dset,tgz)
+            if DEBUG>0:
+                print(' Remove local tar: %s'%(cmd))
+            (rc,out,err) = self.rex.executeLocalAction(cmd)
+
+            cmd = 'rm -f %s/logs/%s/%s/%s/%s %s'%(self.activity,cfg,vers,dset,tgz,tgz)
+            if DEBUG>0:
+                print(' Remove remote tar: %s'%(cmd))
+            (irc,rc,out,err) = urex.executeAction(cmd)
+            if DEBUG>0:
+                print(" CMD: %s\n IRC: %s RC: %s\n OUT: \n%s\n ERR: \n%s"%\
+                      (cmd,irc,rc,out,err))
 
         return

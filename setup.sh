@@ -25,6 +25,9 @@ export KRAKEN_SW=$myRoot/$KRAKEN_ACTIVITY/${KRAKEN_ACTIVITY}sw
 export KRAKEN_EXE=cmsRun
 export KRAKEN_CMSSW=$myRoot/cms/cmssw
 export KRAKEN_REMOTE_USER=paus           # user for submit (can be different from Tier-3)
+# all accounts that submit Kraken jobs, as user@host (host: where that user runs condor commands);
+# reviewd spreads the datasets over them, cleanup and job removal visit every one of them
+export KRAKEN_SUBMITTERS="cmsprod@t3desk000.mit.edu paus@submit04.mit.edu"
 
 export KRAKEN_SE_BASE=/cms/store/user/paus
 export KRAKEN_SE_WRITER=cmsu0270         # local account the job's grid proxy maps to on the Tier-2

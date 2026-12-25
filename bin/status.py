@@ -9,6 +9,7 @@ import rex
 import jsum
 import timeseries
 import kdb
+import submitters
 from optparse import OptionParser
 
 def storeStatus(epoch,key,jsum):
@@ -60,9 +61,9 @@ def findNoCatalog(base):
 
 def findAllJobs(config,version):
     # find information about all jobs in the queue
-    # -all: both Kraken accounts submit (cmsprod and $KRAKEN_REMOTE_USER); without it condor_q
-    # shows only the jobs of the user running it, and all cmsprod jobs looked like none at all
-    owners = "cmsprod|%s"%(os.getenv('KRAKEN_REMOTE_USER','paus'))
+    # -all: all Kraken accounts submit ($KRAKEN_SUBMITTERS); without it condor_q shows only the
+    # jobs of the user running it, and the jobs of the other accounts looked like none at all
+    owners = "|".join(submitters.owners())
     cmd  = "condor_q -all -nobatch -cputime | tr -s ' ' | grep -E '^[0-9.]+ (%s) '"%(owners)
     if config != '' and version != '':
         cmd += " | grep ' %s %s '"%(config,version)

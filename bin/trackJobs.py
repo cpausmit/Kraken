@@ -20,7 +20,7 @@
 #                                            without dataset of all datasets of the campaign
 #
 # Source of the data: condor_q and condor_history on the schedd (SCHEDD_HOST, submit06). Both
-# submitting accounts (cmsprod and $KRAKEN_REMOTE_USER) end up there. A job is identified by its
+# submitting accounts ($KRAKEN_SUBMITTERS, see python/submitters.py) end up there. A job is identified by its
 # Arguments as written by python/task.py:
 #
 #   cmsRun <config> <version> <py> <dataset> <GPACK> <lfn> <tag>
@@ -35,10 +35,11 @@
 #---------------------------------------------------------------------------------------------------
 import os,sys,json,time,signal,subprocess,statistics
 import MySQLdb
+import submitters
 
 SCHEDD = os.getenv('KRAKEN_TRACK_SCHEDD','') or \
          subprocess.run(['condor_config_val','SCHEDD_HOST'],capture_output=True,text=True).stdout.strip()
-OWNERS = [ 'cmsprod', os.getenv('KRAKEN_REMOTE_USER','paus') ]
+OWNERS = submitters.owners()     # all submitting accounts ($KRAKEN_SUBMITTERS)
 CONSTRAINT = 'stringListMember(Owner,"%s") && regexp("/%s$",Cmd)' \
              %(','.join(OWNERS),os.getenv('KRAKEN_SCRIPT','releaseKraken.sh').replace('.','\\.'))
 RATES_EVERY = 3600              # seconds between automatic JobRates updates
