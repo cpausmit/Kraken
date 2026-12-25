@@ -6,8 +6,8 @@
 # v1.0                                                                                  Apr 28, 2017
 #---------------------------------------------------------------------------------------------------
 import sys,os,subprocess,getopt,time
-from scheduler import Scheduler
 import MySQLdb
+import removeJobs                                 # bin/removeJobs.py (same directory)
 
 BASE = os.getenv('KRAKEN_SE_BASE')
 BASE_LOGS = os.getenv('KRAKEN_AGENTS_LOG')
@@ -156,7 +156,7 @@ def remove(dataset,config,version,dbs,exe):
         fileList = findFiles(reqId,fileName,cursor,debug)
         
         # Remove all running jobs
-        removeCondorJobs(config,version,process,setup,tier,exe,debug)
+        removeCondorJobs(config,version,process,setup,tier,py,exe,debug)
 
         # Remove the files and all records of them
         if fileName == '':
@@ -170,25 +170,17 @@ def remove(dataset,config,version,dbs,exe):
         if exe:
             os.system(cmd)
     
-def removeCondorJobs(config,version,process,setup,tier,exe,debug):
-    # Remove the condor jobns related with this dataset
+def removeCondorJobs(config,version,process,setup,tier,py,exe,debug):
+    # Remove the condor jobs of this dataset for all submitting accounts (cmsprod and
+    # $KRAKEN_REMOTE_USER), see removeJobs.py; without exe only the jobs found are shown
 
-    # Find all running jobs
-    clusterIds = ""
-    cmd = 'condor_q -all -format "%d" ClusterId -format " %s\n" Args| cut -d " " -f 1,6 |sort -u'
-    scheduler = Scheduler()
-    (rc,out,err) = scheduler.executeCondorCmd(cmd,False)
-    ds = process+'+'+setup+'+'+tier
-    for line in out.split('\n'):
-        if ds in line and version in line and config in line:
-            clusterIds = clusterIds + " " + line.split(' ')[0]
-    if clusterIds != "":
-        print(" Running jobs: " + clusterIds)
-        if exe == True:
-            print(" Removing condor jobs")        
-            scheduler.executeCondorCmd('condor_rm ' + clusterIds,True)
-    else:
-        print(" No running jobs found.")
+    dataset = process + '+' + setup + '+' + tier
+    print(' job: removeJobs.py --config=%s --version=%s --dataset=%s --py=%s%s'%\
+          (config,version,dataset,py,' --exec' if exe else ''))
+    n = removeJobs.removeJobs(config,version,dataset,py,exe=exe)
+    if n < 0:
+        print(' ERROR - job removal failed, stop before deleting any data.')
+        sys.exit(1)
     return
     
 def removeVersionIfEmpty(config,version,exe,debug):
@@ -247,7 +239,7 @@ def removeFiles(fileList,process,setup,tier,datasetId,requestId,config,version,e
             except:
                 print(" Error (%s): unable to delete data."%(sql))
 
-        return
+    return
 
 
 def removeDataset(process,setup,tier,datasetId,requestId,config,version,py,exe):
@@ -258,6 +250,15 @@ def removeDataset(process,setup,tier,datasetId,requestId,config,version,py,exe):
     fullFile = '%s/%s/%s/%s'%(BASE,config,version,dataset)
     logs = f"{BASE_LOGS}/reviewd/{config}/{version}/{dataset}"
     webp = f"{BASE_WEBP}/reviewd/{config}/{version}/{dataset}"
+
+    # Remove the request from the request table first, so no agent submits new jobs for it while
+    # we delete, then sweep the queue again for jobs submitted since the first job removal
+    cmd = 'addRequest.py --delete=1 --config=%s --version=%s --py=%s --dataset=%s'%\
+        (config,version,py,dataset)
+    print(' drq: %s'%(cmd))
+    if exe:
+        os.system(cmd)
+    removeCondorJobs(config,version,process,setup,tier,py,exe,0)
 
     # delete from T2 (Ceph storage, logical name space handled by T2Tools)
     cmd = 't2tools.py --action=rmr --source=%s'%(fullFile)
@@ -286,20 +287,28 @@ def removeDataset(process,setup,tier,datasetId,requestId,config,version,py,exe):
     if exe:
         os.system(cmd)
 
-    # delete all logs and webpages
+    # delete the job attempt records (InnoDB tables, need a commit)
+    for table in ('JobAttempts','JobRates'):
+        sql = "delete from %s where RequestId=%d"%(table,requestId)
+        print(' sql: %s'%(sql))
+        if exe:
+            try:
+                cursor.execute(sql)
+                dbConnection.commit()
+            except:
+                print(" Error (%s): unable to delete data."%(sql))
+
+    # delete all agent logs and webpages
     cmd = f"rm -rf {logs} {webp}"
     print(' log: %s'%(cmd))
     if exe:
         os.system(cmd)
 
-    
-    # Remove the request from the request table
-    cmd = 'addRequest.py --delete=1 --config=%s --version=%s --py=%s --dataset=%s'%\
-        (config,version,py,dataset)
-    print(' drq: %s'%(cmd))
-    if exe:
-        os.system(cmd)
-    
+    # delete the job logs and job reports in all submitting accounts
+    print(' job logs and reports:')
+    if not removeJobs.removeAccountFiles(config,version,dataset,exe):
+        print(' ERROR - job logs and reports not (fully) removed.')
+
     return
 
 def testLocalSetup(config,version,dbs,delete,debug=0):
@@ -372,7 +381,7 @@ for opt, arg in opts:
 testLocalSetup(config,version,dbs,delete,debug)
 
 # get access to the database
-(db,cursor) = db()
+(dbConnection,cursor) = db()
 
 datasets = []
 cmd = 'list ' + BASE + '/' + config + '/' + version + ' 2> /dev/null'
@@ -406,4 +415,4 @@ for dataset in datasets:
 
 removeVersionIfEmpty(config,version,exe,debug)
     
-db.close()
+dbConnection.close()
