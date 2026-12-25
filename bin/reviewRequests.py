@@ -13,6 +13,7 @@ from cleaner import Cleaner
 from request import Request
 from sample import Sample
 from scheduler import Scheduler
+from submitters import submitters
 from task import Task
 
 PREFIX = os.getenv('KRAKEN_TMP_PREFIX')
@@ -359,17 +360,15 @@ def setupSchedulers(nJobsMax):
     #scheduler.show()
 
 
-    # Schedulers are hardcoded here.... cmsprod (local) and paus (remote) as the main users
-    schedulers['cmsprod'] = Scheduler('t3desk000.mit.edu','cmsprod','',nJobsMax)
-    schedulers[os.getenv('KRAKEN_REMOTE_USER')] = \
-                            Scheduler(os.getenv('KRAKEN_CONDOR_SCHEDD'),os.getenv('KRAKEN_REMOTE_USER'),'',nJobsMax)
+    # one scheduler per submitting account ($KRAKEN_SUBMITTERS, see python/submitters.py)
+    for (user,host) in submitters():
+        schedulers[user] = Scheduler(host,user,'',nJobsMax)
 
 
     # Make sure we have a valid ticket, because now we will need it
     cmd = "voms-proxy-init --valid 168:00 -voms cms >& /dev/null"
     os.system(cmd)
     os.system("voms-proxy-info -timeleft| awk '{print \" certificate valid for \" $1/3600 \" hrs\"}'")
-    print(f" copied to submit at: paus@localhost:tmp/")
     for user in schedulers:
         sched = schedulers[user]
         cmd = f"scp -q `voms-proxy-info -p` {sched.user}@{sched.host}:tmp/"
@@ -668,7 +667,13 @@ for row in loopRequests:
     print('\n # # # #  New dataset: %s  # # # # \n'%(datasetName))
 
     # Get sample info, make request and generate the task
-    sample = Sample(datasetName,dbs,useExistingLfns,useExistingLfns,useExistingSites)
+    # Cleanup never needs fresh file lists. Without --useExistingLfns, Sample regenerates the
+    # lfns and jobs lists from the database, and cleanupd (options: --cleanup only) did that for
+    # every dataset every cycle: it replaced the run-selected nanodf lists (low-pileup runs only)
+    # by the full datasets, and the next reviewd/submission then queued thousands of jobs that
+    # do not belong to the campaign.
+    useExisting = useExistingLfns or cleanup
+    sample = Sample(datasetName,dbs,useExisting,useExisting,useExistingSites)
     request = Request(schedulers,sample,config,version,py)
     task = Task(generateCondorId(),request)
 
