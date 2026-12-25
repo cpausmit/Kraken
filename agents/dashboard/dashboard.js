@@ -31,13 +31,6 @@
            '">' + esc(label) + '</span>';
   }
 
-  // job counts of a version (absent in status.json written before the counts were added)
-  function jobCounts(v) {
-    if (v.n_total === undefined) return '';
-    return v.n_done + '/' + v.n_total + ' done, ' + (v.n_total - v.n_done) + ' missing, run ' + v.n_running + ', idle ' + v.n_idle +
-           ', held ' + v.n_held + ', nocat ' + v.n_nocatalog;
-  }
-
   function fmtAge(age_s) {
     if (age_s === null || age_s === undefined || age_s < 0) return 'unknown';
     if (age_s < 120) return age_s + 's ago';
@@ -64,11 +57,45 @@
     return '';
   }
 
+  function heartbeatText(tree) {
+    return badge(tree.heartbeat.health) + ' heartbeat ' + esc(fmtAge(tree.heartbeat.age_s)) +
+           ' -- generated ' + esc(fmtAge(Math.round(Date.now() / 1000) - tree.generated_at));
+  }
+
+  // footer heartbeat of the overview (detail pages carry it in their status line instead)
   function renderHeartbeat(tree) {
     var el = document.getElementById('heartbeat');
     if (!el) return;
-    el.innerHTML = badge(tree.heartbeat.health) + ' heartbeat ' + esc(fmtAge(tree.heartbeat.age_s)) +
-                   ' -- generated ' + esc(fmtAge(Math.round(Date.now() / 1000) - tree.generated_at));
+    el.innerHTML = heartbeatText(tree);
+  }
+
+  // One line at the top of every campaign, sample and agent page: health, the counts and other
+  // facts as short items, and the heartbeat at the right end. The plots follow right below.
+  function statusLine(tree, health, items) {
+    return '<div class="statusline">' + health +
+      items.filter(function (i) { return i; }).map(function (i) {
+        return '<span class="item">' + i + '</span>';
+      }).join('') +
+      '<span class="beat">' + heartbeatText(tree) + '</span></div>';
+  }
+
+  // count items: "<b>2,523</b>/2,525 done", then "missing 2", "run 0", ... (zeros greyed)
+  function countItems(c) {
+    if (c.n_total === undefined) return [];
+    function one(label, n) {
+      return '<span class="' + (n ? '' : 'zero') + '">' + esc(label) + ' <b>' + num(n) + '</b></span>';
+    }
+    return ['<b>' + num(c.n_done) + '</b>/' + num(c.n_total) + ' done',
+            one('missing', c.n_total - c.n_done), one('run', c.n_running), one('idle', c.n_idle),
+            one('held', c.n_held), one('nocat', c.n_nocatalog)];
+  }
+
+  function plotsDiv(base, plots) {
+    if (!plots || !plots.length) return '';
+    return '<div class="plots">' + plots.map(function (p) {
+      var url = base + p;
+      return '<a href="' + url + '"><img src="' + bustImg(url) + '"></a>';
+    }).join('') + '</div>';
   }
 
   function num(n) {
@@ -120,23 +147,15 @@
     var v = tree.campaigns[config] && tree.campaigns[config][version];
     if (!v) return '<p>Unknown campaign/version: ' + esc(config) + '/' + esc(version) + '</p>';
 
-    var html = '<h1>' + esc(config) + '/' + esc(version) + ' ' + badge(v.health) + catalogBadge(v) + '</h1>';
-    if (jobCounts(v)) html += '<p>' + esc(jobCounts(v)) + '</p>';
-    html += '<p>' + Object.keys(v.pys).map(function (py) {
+    var html = '<h1 class="pagetitle">' + esc(config) + '/' + esc(version) + '</h1>';
+    var pys = Object.keys(v.pys).map(function (py) {
       return esc(py) + (v.pys[py] ? ' (active)' : '');
-    }).join(', ') + '</p>';
-
-    if (v.catalog_lag_s !== null && v.catalog_lag_s !== undefined) {
-      html += '<p>catalog last write: ' + esc(fmtAge(v.catalog_lag_s)) +
-              (v.catalog_health ? ' (catalog ' + esc(v.catalog_health) + ')' : '') + '</p>';
-    }
-
-    if (v.plots.length) {
-      html += '<div class="plots">' + v.plots.map(function (p) {
-        var url = 'reviewd/' + config + '/' + version + '/' + p;
-        return '<a href="' + url + '"><img src="' + bustImg(url) + '"></a>';
-      }).join('') + '</div>';
-    }
+    }).join(', ');
+    var cat = (v.catalog_lag_s !== null && v.catalog_lag_s !== undefined) ?
+              'catalog ' + esc(fmtAge(v.catalog_lag_s)) : '';
+    html += statusLine(tree, badge(v.health) + catalogBadge(v),
+                       countItems(v).concat([pys ? 'py ' + pys : '', cat]));
+    html += plotsDiv('reviewd/' + config + '/' + version + '/', v.plots);
 
     html += renderActions(v);
 
@@ -170,25 +189,15 @@
     if (!s) return '<p>Unknown sample: ' + esc(config) + '/' + esc(version) + '/' + esc(dataset) + '</p>';
 
     var base = 'reviewd/' + config + '/' + version + '/' + dataset + '/';
-    var html = '<h1>' + link(config + '/' + version, config + '/' + version) + ' / ' +
-               esc(dataset) + ' ' + badge(s.health) + '</h1>';
-    html += '<p>' + s.n_done + '/' + s.n_total + ' done, ' + (s.n_total - s.n_done) + ' missing, ' + s.n_nocatalog + ' not yet catalogued -- ' +
-            'batch ' + s.n_batch + ', idle ' + s.n_idle + ', running ' + s.n_running + ', held ' + s.n_held + '</p>';
+    var html = '<h1 class="pagetitle">' + link(config + '/' + version, config + '/' + version) +
+               ' / <span class="dataset">' + esc(dataset) + '</span></h1>';
+    var files = s.readme.concat(s.ncounts_err).map(function (f) {
+      return '<a href="' + base + f + '">' + esc(f) + '</a>';
+    }).join(' ');
+    html += statusLine(tree, badge(s.health), countItems(s).concat([files]));
+    html += plotsDiv(base, s.plots);
 
     html += renderActions(s);
-
-    if (s.plots.length) {
-      html += '<div class="plots">' + s.plots.map(function (p) {
-        var url = base + p;
-        return '<a href="' + url + '"><img src="' + bustImg(url) + '"></a>';
-      }).join('') + '</div>';
-    }
-
-    html += '<p>';
-    s.readme.concat(s.ncounts_err).forEach(function (f) {
-      html += '<a href="' + base + f + '">' + esc(f) + '</a> ';
-    });
-    html += '</p>';
 
     html += '<h2>Job logs</h2>';
     if (!s.job_logs || !s.job_logs.length) {
@@ -252,13 +261,8 @@
     var a = tree.agents[name];
     if (!a) return '<p>Unknown agent: ' + esc(name) + '</p>';
 
-    var html = '';
-    if (a.plots.length) {
-      html += '<div class="plots">' + a.plots.map(function (p) {
-        var url = name + '/' + p;
-        return '<a href="' + url + '"><img src="' + bustImg(url) + '"></a>';
-      }).join('') + '</div>';
-    }
+    var html = statusLine(tree, '', ['<b>' + esc(name) + '</b>']);
+    html += plotsDiv(name + '/', a.plots);
     html += '<h2>Logfiles</h2><ul>';
     a.logs.forEach(function (l) {
       html += '<li><a href="' + name + '/' + l + '">' + esc(l) + '</a></li>';
