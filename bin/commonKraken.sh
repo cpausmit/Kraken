@@ -70,7 +70,7 @@ function customise {
 	echo "Bmm5/NanoAOD/nano_cff.nanoAOD_customizeDileptonPlusX --customise=Bmm5/NanoAOD/nano_cff.nanoAOD_customizeV0ForMuonFake --customise=Bmm5/NanoAOD/nano_cff.nanoAOD_customizeBmmMuonId \
             --customise_commands=\"process.add_(cms.Service('InitRootHandlers',EnableIMT=cms.untracked.bool(False)))\""
       fi
-  elif [ "$version" == "G00" ]
+  elif [ "$version" == "G00" ] || [ "$version" == "G01" ]
   then
     echo "Diffractive/NanoAOD/nano_cff.nanoAOD_customizeDiffractive \
             --customise_commands=\"process.add_(cms.Service('InitRootHandlers',EnableIMT=cms.untracked.bool(False)))\""
@@ -115,6 +115,15 @@ function era_data {
   # read command line parameters
   dataset=`echo $1 |sed -e 's#^/##' -e 's#/#+#'`
   cmssw="$2"
+
+  # nanodf/G01: 2026 data with the 2026 era, so data gets the same NanoAOD content as the 2026
+  # MC (era Run3 lacks run3_nanoAOD_2025: muons above 3 instead of 2 GeV). CONFIG and VERSION
+  # are set by releaseKraken.sh; nanodf/G00 keeps the settings it ran with.
+  if [ "$CONFIG" == "nanodf" ] && [ "$VERSION" == "G01" ] && [ "`echo $dataset | grep +Run2026`" != "" ]
+  then
+    echo Run3_2026
+    return
+  fi
 
   if [  "`echo $cmssw | grep ^1[56]_`" != "" ]
   then
@@ -342,6 +351,16 @@ function conditions_data {
   # provide string for the conditions given a dataset to process
   dataset=`echo $1 |sed -e 's#^/##' -e 's#/#+#'`
   cmssw="$2"
+
+  # nanodf/G01: 2026 data with the GT PromptReco used. auto:run3_data_prompt is
+  # 160X_dataRun3_Prompt_frozen260223_v1 (frozen before 2026 data taking) up to at least 16_0_11;
+  # its AK8 JECs scale some forward jets to ~0, which crashed 317 nanodf/G00 jobs in
+  # LeptonInJetProducer. nanodf/G00 keeps the settings it ran with.
+  if [ "$CONFIG" == "nanodf" ] && [ "$VERSION" == "G01" ] && [ "`echo $dataset | grep +Run2026`" != "" ]
+  then
+    echo 160X_dataRun3_Prompt_v1
+    return
+  fi
   
   if [  "`echo $cmssw | grep ^1_`" != "" ]
   then
