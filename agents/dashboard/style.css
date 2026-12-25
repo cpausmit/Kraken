@@ -205,7 +205,7 @@ table.jobs td { font-variant-numeric: tabular-nums; }
 
 .crumb { font-size: 14px; margin: 14px 0 10px; }
 
-/* Campaign, sample and agent pages: title, then ONE status line (health, counts, heartbeat at the
+/* Every page: (title,) then ONE status line (health, counts, heartbeat at the
    right end), then the plots right below it -- the same order on every detail page. */
 h1.pagetitle { font-size: 24px; margin: 14px 0 8px; overflow-wrap: anywhere; }
 h1.pagetitle .dataset { font-size: 19px; }
@@ -219,3 +219,6 @@ h1.pagetitle .dataset { font-size: 19px; }
 .statusline .item span + span { margin-left: 0; }
 .statusline .beat { margin-left: auto; white-space: nowrap; color: #5a6a6a; font-size: 12px; }
 .statusline .badge { margin-right: 2px; }
+
+/* no footer any more: keep some air below the last element */
+body > .status, #content, .how { margin-bottom: 30px; }

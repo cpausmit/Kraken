@@ -62,14 +62,7 @@
            ' -- generated ' + esc(fmtAge(Math.round(Date.now() / 1000) - tree.generated_at));
   }
 
-  // footer heartbeat of the overview (detail pages carry it in their status line instead)
-  function renderHeartbeat(tree) {
-    var el = document.getElementById('heartbeat');
-    if (!el) return;
-    el.innerHTML = heartbeatText(tree);
-  }
-
-  // One line at the top of every campaign, sample and agent page: health, the counts and other
+  // One line at the top of every page (overview, campaign, sample, agent): health, the counts and other
   // facts as short items, and the heartbeat at the right end. The plots follow right below.
   function statusLine(tree, health, items) {
     return '<div class="statusline">' + health +
@@ -136,7 +129,9 @@
              ' <span class="count">' + rows.length + '</span></th></tr>' +
              (rows.length ? rows.join('') : '<tr><td colspan="9" class="none">none</td></tr>') + '</tbody>';
     }
-    out.innerHTML = '<table class="campaigns"><thead><tr>' +
+    out.innerHTML = statusLine(tree, '', ['active <b>' + active.length + '</b>',
+                                          'not active <b>' + inactive.length + '</b>']) +
+      '<table class="campaigns"><thead><tr>' +
       '<th>Health</th><th>Campaign</th><th class="num">Done</th><th class="num">Total</th>' +
       '<th class="num">Missing</th><th class="num">Run</th><th class="num">Idle</th>' +
       '<th class="num">Held</th><th class="num">NoCat</th></tr></thead>' +
@@ -323,7 +318,6 @@
     fetch('status.json', { cache: 'no-store' }).then(function (r) {
       return r.json();
     }).then(function (tree) {
-      renderHeartbeat(tree);
       renderOverview(tree);
       renderDetail(tree);
     }).catch(function (ex) {
