@@ -175,7 +175,7 @@ def removeCondorJobs(config,version,process,setup,tier,exe,debug):
 
     # Find all running jobs
     clusterIds = ""
-    cmd = 'condor_q -format "%d" ClusterId -format " %s\n" Args| cut -d " " -f 1,6 |sort -u'
+    cmd = 'condor_q -all -format "%d" ClusterId -format " %s\n" Args| cut -d " " -f 1,6 |sort -u'
     scheduler = Scheduler()
     (rc,out,err) = scheduler.executeCondorCmd(cmd,False)
     ds = process+'+'+setup+'+'+tier

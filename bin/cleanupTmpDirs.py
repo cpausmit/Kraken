@@ -13,7 +13,9 @@ DIR = "/cms/store/user/paus"
 
 def findActiveStubs():
 
-    cmd = 'condor_q -constraint "JobStatus!=5" -format "%s\\n" Args|cut -d\' \' -f8'
+    # -all: jobs of both Kraken accounts write here; without it the other account's active
+    # directories would look abandoned and be removed
+    cmd = 'condor_q -all -constraint "JobStatus!=5" -format "%s\\n" Args|cut -d\' \' -f8'
     myRx = rex.Rex(os.getenv('KRAKEN_CONDOR_SCHEDD'),os.getenv('KRAKEN_REMOTE_USER'))
     irc = 0
 
