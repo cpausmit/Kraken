@@ -43,10 +43,12 @@ body {
 
 h1, h2 { font-weight: bold; color: #405050; }
 
-/* Sticky top: the hero and the agent bar span the page width and stay put while the status
-   below scrolls under them. Text and kraken keep a fixed size; only the space between stretches. */
+/* Sticky top: the hero and the agent bar span the page width. Scrolling moves the hero away and
+   the agent bar then stays at the top for navigation: the block sticks at minus the hero height
+   (keep in step with .hero height). Text and kraken keep a fixed size; only the space between
+   stretches. */
 .top {
-  position: sticky; top: 0; z-index: 10;
+  position: sticky; top: -142px; z-index: 10;
   margin: 0 -25px;                 /* undo the body margin: edge to edge */
   background: #ffefef;
 }
@@ -135,6 +137,8 @@ table.campaigns tbody.inactive td { color: #607070; }
 table.campaigns tbody.inactive td.zero { color: #b5bfbf; }
 table.campaigns td.none { color: #8a9a9a; font-style: italic; }
 table.campaigns .badge { min-width: 3.5em; }
+/* sample list on a campaign page: same table, but the long dataset names may wrap */
+table.samplelist td.name { white-space: normal; overflow-wrap: anywhere; }
 
 .plots img { width: 30%; margin: 2px; }
 

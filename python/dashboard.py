@@ -59,11 +59,18 @@ def parse_review_cycle(cycle_cfg):
     return active
 
 #---------------------------------------------------------------------------------------------------
-def discover_plots(dir):
-    # list PNGs already produced by progress.py/analyzeCatalog.py, most recent first
+def discover_plots(dir, only=None):
+    # list PNGs already produced by progress.py/analyzeCatalog.py, most recent first; empty files
+    # (a plot that failed to render) are skipped.  With only, just those names, in that order: a
+    # campaign directory also holds stray per-sample PNGs that do not belong on the campaign page.
     if not os.path.isdir(dir):
         return []
-    names = [n for n in os.listdir(dir) if n.endswith('.png')]
+    def good(n):
+        f = os.path.join(dir, n)
+        return os.path.isfile(f) and os.path.getsize(f) > 0
+    if only is not None:
+        return [n for n in only if good(n)]
+    names = [n for n in os.listdir(dir) if n.endswith('.png') and good(n)]
     names.sort(key=lambda n: os.path.getmtime(os.path.join(dir, n)), reverse=True)
     return names
 
@@ -352,7 +359,8 @@ def collect_campaigns(agents_log, active_pys, debug=0):
                 'id': '%s/%s' % (config, version),
                 'pys': {py: ('%s:%s:%s' % (config, version, py)) in active_pys for py in sorted(pys)},
                 'samples': samples,
-                'plots': discover_plots(version_dir),
+                'plots': discover_plots(version_dir, ['%s-%s_batch.png' % (config, version),
+                                                      '%s-%s_total.png' % (config, version)]),
                 'status_files': discover_rendered(version_dir, ['status-%s' % py for py in pys]),
                 'incomplete_files': discover_rendered(version_dir, ['incomplete-%s' % py for py in pys]),
                 'queue_file': discover_rendered(version_dir, ['queue']),

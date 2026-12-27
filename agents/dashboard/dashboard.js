@@ -98,9 +98,20 @@
   // one row per campaign version; the active and the inactive ones go into two sections of the
   // same table, so their columns line up
   function campaignRow(config, version, v) {
+    return countRow(link(config + '/' + version, config + '/' + version), v);
+  }
+
+  // the same columns for a campaign on the overview and a sample on the campaign page
+  function countHeader(what) {
+    return '<thead><tr><th>Health</th><th>' + esc(what) + '</th><th class="num">Done</th>' +
+      '<th class="num">Total</th><th class="num">Missing</th><th class="num">Run</th>' +
+      '<th class="num">Idle</th><th class="num">Held</th><th class="num">NoCat</th></tr></thead>';
+  }
+
+  function countRow(nameHtml, v) {
     var has = v.n_total !== undefined;
     return '<tr><td class="health">' + badge(v.health) + catalogBadge(v) + '</td>' +
-      '<td class="name">' + link(config + '/' + version, config + '/' + version) + '</td>' +
+      '<td class="name">' + nameHtml + '</td>' +
       ['n_done', 'n_total'].map(function (k) { return '<td class="num">' + (has ? num(v[k]) : '') + '</td>'; }).join('') +
       '<td class="num">' + (has ? num(v.n_total - v.n_done) : '') + '</td>' +
       ['n_running', 'n_idle', 'n_held', 'n_nocatalog'].map(function (k) {
@@ -131,10 +142,7 @@
     }
     out.innerHTML = statusLine(tree, '', ['active <b>' + active.length + '</b>',
                                           'not active <b>' + inactive.length + '</b>']) +
-      '<table class="campaigns"><thead><tr>' +
-      '<th>Health</th><th>Campaign</th><th class="num">Done</th><th class="num">Total</th>' +
-      '<th class="num">Missing</th><th class="num">Run</th><th class="num">Idle</th>' +
-      '<th class="num">Held</th><th class="num">NoCat</th></tr></thead>' +
+      '<table class="campaigns">' + countHeader('Campaign') +
       section('Active', active, 'active') + section('Not active', inactive, 'inactive') + '</table>';
   }
 
@@ -162,18 +170,12 @@
 
     html += renderActions(v);
 
-    html += '<h2>Samples</h2><table class="samples"><tr>' +
-      '<th>Health</th><th>Dataset</th><th>Done/Total</th><th>NoCat</th>' +
-      '<th>Batch</th><th>Idle</th><th>Run</th><th>Held</th></tr>';
-    Object.keys(v.samples).sort().forEach(function (dataset) {
-      var s = v.samples[dataset];
-      html += '<tr><td>' + badge(s.health) + '</td>' +
-        '<td>' + link(s.id, dataset) + '</td>' +
-        '<td>' + s.n_done + '/' + s.n_total + '</td>' +
-        '<td>' + s.n_nocatalog + '</td>' +
-        '<td>' + s.n_batch + '</td><td>' + s.n_idle + '</td>' +
-        '<td>' + s.n_running + '</td><td>' + s.n_held + '</td></tr>';
-    });
+    var names = Object.keys(v.samples).sort();
+    html += '<h2>Samples (' + names.length + ')</h2>' +
+      '<table class="campaigns samplelist">' + countHeader('Dataset') + '<tbody>' +
+      names.map(function (dataset) {
+        return countRow(link(v.samples[dataset].id, dataset), v.samples[dataset]);
+      }).join('') + '</tbody>';
     html += '</table>';
 
     return html;
