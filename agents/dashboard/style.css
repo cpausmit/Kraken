@@ -53,6 +53,10 @@ h1, h2 { font-weight: bold; color: #405050; }
   background: #ffefef;
 }
 
+/* The content is at least one window tall, so even a short page (the agent pages) can scroll far
+   enough for the hero to leave and only the agent bar to remain. */
+#content { min-height: 100vh; }
+
 .hero { height: 142px; background: #0B1B2B; overflow: hidden; }
 .hero-inner {
   height: 100%; box-sizing: border-box;
@@ -109,6 +113,12 @@ h1, h2 { font-weight: bold; color: #405050; }
   padding: 1px 7px; font-size: 11px; letter-spacing: 0.06em; line-height: 1.3;
 }
 .agentbar a.copyright:hover { color: #E9E6E0; border-color: #8FA3B3; text-decoration: none; }
+/* auto reload toggle at the right end, next to the copyright box; lit while on */
+.agentbar a.agent-btn.reload { margin-left: auto; }
+.agentbar a.agent-btn.reload + a.copyright { margin-left: 0; }
+.agentbar a.agent-btn.reload.on, .agentbar a.agent-btn.reload.on:visited {
+  color: #0B1B2B; background: #E4573D; border-color: #E4573D;
+}
 
 /* Status: active and inactive campaigns as two sections of one table, so the columns align */
 .status { width: 850px; max-width: 100%; overflow-x: auto; margin-top: 18px; }

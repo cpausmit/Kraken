@@ -13,8 +13,27 @@
     return d.innerHTML;
   }
 
+  // plots are refetched when status.json was regenerated, not on every poll: a fresh URL each
+  // poll reloaded every image, the page collapsed while they loaded and the scroll jumped back up
+  var STAMP = 0;
   function bustImg(url) {
-    return url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + STAMP;
+  }
+
+  // replace the content only when it changed, and hold its height until the new images have
+  // loaded, so a redraw does not move the page under the reader
+  function setContent(out, html) {
+    if (out.getAttribute('data-html') === html) return;
+    out.style.minHeight = out.offsetHeight + 'px';
+    out.innerHTML = html;
+    out.setAttribute('data-html', html);
+    var imgs = out.querySelectorAll('img'), left = imgs.length;
+    function done() { if (--left <= 0) out.style.minHeight = ''; }
+    if (!left) { out.style.minHeight = ''; return; }
+    for (var i = 0; i < imgs.length; i++) {
+      if (imgs[i].complete) done();
+      else { imgs[i].addEventListener('load', done); imgs[i].addEventListener('error', done); }
+    }
   }
 
   function badge(health) {
@@ -302,7 +321,7 @@
       return;
     }
     if (agent) {
-      out.innerHTML = renderAgent(tree, agent);
+      setContent(out, renderAgent(tree, agent));
       return;
     }
     if (!path) {
@@ -312,9 +331,9 @@
 
     var f = path.split('/');
     if (f.length === 2) {
-      out.innerHTML = renderVersion(tree, f[0], f[1]);
+      setContent(out, renderVersion(tree, f[0], f[1]));
     } else if (f.length === 3) {
-      out.innerHTML = renderSample(tree, f[0], f[1], f[2]);
+      setContent(out, renderSample(tree, f[0], f[1], f[2]));
     } else {
       out.innerHTML = '<p>Malformed path: ' + esc(path) + '</p>';
     }
@@ -338,6 +357,7 @@
     fetch('status.json', { cache: 'no-store' }).then(function (r) {
       return r.json();
     }).then(function (tree) {
+      STAMP = tree.generated_at || 0;
       renderOverview(tree);
       renderDetail(tree);
     }).catch(function (ex) {
@@ -345,7 +365,40 @@
     });
   }
 
+  // auto reload is off by default: polling every 20s redrew the page and refetched status.json
+  // for nobody's benefit most of the time. A button in the agent bar turns it on; the choice
+  // is remembered (localStorage) across pages and visits.
+  var KEY = 'krakenAutoReload', timer = null;
+  function autoReload() {
+    try { return window.localStorage.getItem(KEY) === 'on'; } catch (e) { return false; }
+  }
+  function setAutoReload(on, btn) {
+    try { window.localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {}
+    if (timer) { clearInterval(timer); timer = null; }
+    if (on) { refresh(); timer = setInterval(refresh, POLL_MS); }
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.title = on ? 'auto reload every ' + POLL_MS / 1000 + ' s is on -- click to stop' :
+                     'page shows the state when it was loaded -- click to reload every ' +
+                     POLL_MS / 1000 + ' s';
+  }
+  function addReloadButton() {
+    var bar = document.querySelector('.agentbar');
+    if (!bar) return;
+    var btn = document.createElement('a');
+    btn.className = 'agent-btn reload';
+    btn.href = '#';
+    btn.setAttribute('role', 'button');
+    btn.innerHTML = '<span>auto reload</span>';
+    btn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      setAutoReload(!btn.classList.contains('on'), btn);
+    });
+    bar.insertBefore(btn, bar.querySelector('.copyright'));
+    setAutoReload(autoReload(), btn);
+  }
+
   markCurrentAgent();
-  refresh();
-  setInterval(refresh, POLL_MS);
+  addReloadButton();
+  if (!timer) refresh();
 })();
